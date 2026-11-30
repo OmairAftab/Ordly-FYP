@@ -1,0 +1,2311 @@
+[
+  {
+    "id": "FR-001",
+    "title": "Account activation [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an inactive invited account and a valid unused invitation, When the user establishes credentials and confirms activation, Then the account becomes active for sign-in.",
+      "Given an expired, revoked, previously used or invalid invitation, When the user attempts activation, Then activation is rejected and the account remains inactive."
+    ],
+    "statement": "The system shall allow an invited or provisioned user presenting a valid, unused, unexpired and unrevoked invitation to activate their account and establish login credentials.",
+    "metadata": "Actor: Invited or provisioned user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-001",
+    "rationale": "[PROPOSED] The same invitation-validity guard applies to invited and provisioned user activation."
+  },
+  {
+    "id": "FR-091",
+    "title": "Sign-in",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an active account with valid credentials, When the user signs in, Then the system displays the projects that the user is authorized to access."
+    ],
+    "statement": "The system shall allow an active user supplying valid login credentials to sign in and receive access to their authorized project selection.",
+    "metadata": "Actor: Active user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-002"
+  },
+  {
+    "id": "FR-092",
+    "title": "Sign-out",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a signed-in user, When the user signs out and requests an account-only page, Then the system requests sign-in instead of displaying that page."
+    ],
+    "statement": "The system shall allow a signed-in user to sign out, ending access to account-only pages until the user signs in again.",
+    "metadata": "Actor: Signed-in user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-002"
+  },
+  {
+    "id": "FR-093",
+    "title": "Failed sign-in",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given incorrect credentials or an inactive account, When a user attempts sign-in, Then the system displays a sign-in failure message and does not grant access."
+    ],
+    "statement": "The system shall reject an unsuccessful sign-in attempt by a user and display a failure response without granting access to account-only pages.",
+    "metadata": "Actor: User  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-002"
+  },
+  {
+    "id": "FR-094",
+    "title": "Password change",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a signed-in user and their existing password, When the user completes a password change, Then subsequent sign-in accepts the new password and rejects the old password."
+    ],
+    "statement": "The system shall allow a signed-in user to change their own password so subsequent sign-in accepts the new password and rejects the previous password.",
+    "metadata": "Actor: Signed-in user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-003"
+  },
+  {
+    "id": "FR-095",
+    "title": "Assisted account recovery",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an inaccessible account and an authorized administrator, When assisted recovery completes and the user establishes replacement credentials, Then the user can sign in with those credentials."
+    ],
+    "statement": "The system shall allow an Account operator to restore an inaccessible account so its user can establish replacement credentials and regain sign-in access.",
+    "metadata": "Actor: Authorized account administrator; recovering user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-003"
+  },
+  {
+    "id": "FR-096",
+    "title": "Recovery sign-in requirement",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a user signed in before assisted recovery, When recovery completes and that user requests an account-only page, Then sign-in is required before account information appears."
+    ],
+    "statement": "The system shall require users previously signed in to a recovered account to sign in again before accessing account-only information after operator-assisted recovery.",
+    "metadata": "Actor: Previously signed-in user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-003"
+  },
+  {
+    "id": "FR-097",
+    "title": "Project access rejection",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a user without membership of a project, When the user requests that project or one of its item identifiers, Then no project content is disclosed."
+    ],
+    "statement": "The system shall reject a user request for a project or project item outside their membership, including a request containing a known or guessed item identifier.",
+    "metadata": "Actor: User  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-004"
+  },
+  {
+    "id": "FR-098",
+    "title": "Responsibility-based action rejection",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a developer without PM responsibility, When the developer directly requests a PM-only baseline authorization, Then the request is rejected and the baseline remains unchanged."
+    ],
+    "statement": "The system shall reject a project member action outside their current project responsibilities, including direct requests identifying an item that the member can otherwise view.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-004"
+  },
+  {
+    "id": "FR-099",
+    "title": "Role-based visibility [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given V1 restricts a developer to their own individual work logs, When that developer requests another developer’s individual log, Then the restricted record is not displayed."
+    ],
+    "statement": "The system shall display project information to each authorized project member only within the record categories and ownership restrictions defined by visibility rule V1.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-004",
+    "rationale": "[PROPOSED] V1 defines the shared visibility policy; project membership alone does not authorize every record."
+  },
+  {
+    "id": "FR-100",
+    "title": "Project creation",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a PM with no selected project, When the PM submits a project name, description, planning start date, calendar and time zone, Then the new project contains those values."
+    ],
+    "statement": "The system shall allow a PM to create a project with its name, description, planning start date and project-local calendar and time-zone settings.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-005"
+  },
+  {
+    "id": "FR-101",
+    "title": "Project settings maintenance",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an existing selected project, When its PM saves revised project settings, Then the project displays the revised values without altering another project’s settings."
+    ],
+    "statement": "The system shall allow a PM to revise the selected project’s name, description, planning start date and project-local calendar and time-zone settings.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-005"
+  },
+  {
+    "id": "FR-102",
+    "title": "Member invitation",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a selected project and a person not yet participating, When the PM issues a project invitation with a role, Then the invitation identifies that project and role."
+    ],
+    "statement": "The system shall allow a PM to invite a person to the selected project with a specified project role and a recorded invitation awaiting activation or acceptance.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-006"
+  },
+  {
+    "id": "FR-103",
+    "title": "Member addition",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an existing user without membership of the selected project, When the PM adds that user as a developer, Then the project membership lists that user as a developer."
+    ],
+    "statement": "The system shall allow a PM to add an existing user as a member of the selected project with a specified project role.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-006"
+  },
+  {
+    "id": "FR-104",
+    "title": "Project-role changes",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given two active PMs in a project, When one PM changes the other PM’s role to developer, Then the changed member has developer responsibilities.",
+      "Given a project with one active PM, When that PM attempts to remove their PM role without transferring responsibility, Then the change is rejected."
+    ],
+    "statement": "The system shall allow a PM to change an existing member’s project role while retaining at least one active PM responsible for the selected project.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-006"
+  },
+  {
+    "id": "FR-105",
+    "title": "Membership removal",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a developer belongs to a project, When a PM removes that membership, Then that user no longer appears as a current project member.",
+      "Given only one active PM remains, When removal is requested without a completed responsibility transfer, Then removal is rejected and the PM remains responsible."
+    ],
+    "statement": "The system shall allow a PM to remove a project member while rejecting removal of the final active PM unless responsibility has first transferred to another active PM.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-006"
+  },
+  {
+    "id": "FR-106",
+    "title": "Reviewer permission grant",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a current member without acceptance-review permission, When the PM grants that permission, Then the member can perform criterion and evidence review decisions for that project."
+    ],
+    "statement": "The system shall allow a PM to grant acceptance-review permission to an existing project member, enabling that member to perform explicit criterion and evidence review decisions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-007"
+  },
+  {
+    "id": "FR-107",
+    "title": "Reviewer permission withdrawal",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a member with acceptance-review permission, When the PM withdraws it, Then a subsequent criterion-agreement attempt by that member is rejected without changing the criterion state."
+    ],
+    "statement": "The system shall allow a PM to withdraw acceptance-review permission from an existing project member, preventing that member from making subsequent criterion and evidence review decisions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-007"
+  },
+  {
+    "id": "FR-108",
+    "title": "Authorized project list",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a user belongs to projects A and B but not C, When the user opens project selection, Then A and B appear and C does not."
+    ],
+    "statement": "The system shall show a user the projects they are authorized to access, excluding projects for which the user has no current membership.",
+    "metadata": "Actor: User  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-008"
+  },
+  {
+    "id": "FR-109",
+    "title": "Project context selection",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a user belongs to projects A and B, When the user selects B, Then project views and newly entered project work use B as their context."
+    ],
+    "statement": "The system shall allow a user to select one authorized project as the context for viewing project records and performing their authorized work.",
+    "metadata": "Actor: User  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-008"
+  },
+  {
+    "id": "FR-110",
+    "title": "Delivery commitment definition",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a selected project, When the PM defines a milestone with its date, priority and hard-constraint classification, Then the recorded commitment displays all supplied values."
+    ],
+    "statement": "The system shall allow a PM to define milestone commitments with target dates, priorities and a hard-constraint or preferred-target classification for each delivery date.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-009"
+  },
+  {
+    "id": "FR-111",
+    "title": "Commitment history",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an original milestone date and an authorized revision, When the revision takes effect, Then the PM can inspect both original and revised dates and the associated decision."
+    ],
+    "statement": "The system shall retain the original delivery commitment for PM inspection when a revised commitment takes effect through PM effect authorization and successful application of the reviewed effects.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-009"
+  },
+  {
+    "id": "FR-112",
+    "title": "External AI-use setting",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given external AI processing is enabled for a project, When its PM disables the setting, Then the project displays external AI processing as disabled."
+    ],
+    "statement": "The system shall allow a PM to enable or disable external AI processing for the selected project, with the current choice visible in project settings.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-010"
+  },
+  {
+    "id": "FR-113",
+    "title": "External AI disclosure",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given external AI processing is disabled, When the PM reviews enablement, Then the information categories to be sent are displayed before the PM confirms the choice."
+    ],
+    "statement": "The system shall show a PM the categories of project information designated for external AI processing before the PM confirms enabling that processing.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-010"
+  },
+  {
+    "id": "FR-114",
+    "title": "AI-disabled manual operation",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given external AI processing is disabled, When authorized members manually enter tasks and the PM requests scheduling, Then those workflows remain available without an external AI request."
+    ],
+    "statement": "The system shall allow project members to continue manual entry, rule-based validation, scheduling, monitoring and review workflows when the PM disables external AI processing.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-010"
+  },
+  {
+    "id": "FR-243",
+    "title": "First-account provisioning [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given no user account exists, When the Account operator provisions the first account, Then an INVITED account with an activation invitation and initial-project creation permission is recorded."
+    ],
+    "statement": "The system shall allow the Account operator to provision the first user account with an activation invitation and permission to create the initial project as its PM.",
+    "metadata": "Actor: Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "The original actor description assumed bootstrapping without specifying its observable outcome."
+  },
+  {
+    "id": "FR-244",
+    "title": "Invitation expiry [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an unused invitation issued 48 hours ago under the proposed default, When its issuer inspects it, Then its status is EXPIRED and its activation link is unusable."
+    ],
+    "statement": "The system shall show an invitation as EXPIRED to its issuer when P-INVITE-TTL has elapsed without activation.",
+    "metadata": "Actor: PM or Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "The issuer is the PM for project invitations and the Account operator for initial-account provisioning."
+  },
+  {
+    "id": "FR-245",
+    "title": "Invitation replacement [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an unused invitation, When its issuer resends it, Then a new invitation with a new expiry is issued and the previous link is unusable."
+    ],
+    "statement": "The system shall allow an invitation issuer to resend a pending or expired invitation as a new invitation that supersedes the previous activation link.",
+    "metadata": "Actor: PM or Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Resending is a replacement, not an extension of an already shared link; email delivery is not mandatory."
+  },
+  {
+    "id": "FR-246",
+    "title": "Invitation revocation [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an unused project invitation, When its issuing PM revokes it with a reason, Then its status is REVOKED and activation using that invitation is rejected."
+    ],
+    "statement": "The system shall allow an invitation issuer to revoke an unused invitation with a recorded reason.",
+    "metadata": "Actor: PM or Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Revoking an invitation is distinct from removing an existing project member."
+  },
+  {
+    "id": "FR-247",
+    "title": "Account deactivation [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given an active account that is not the final active PM of any project, When the Account operator deactivates it, Then sign-in and actions from its previous signed-in context are rejected."
+    ],
+    "statement": "The system shall allow the Account operator to deactivate a user account after the final-active-PM guard is satisfied, making further authenticated actions unavailable to that account.",
+    "metadata": "Actor: Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Historical task ownership and evidence attribution remain intact; unfinished started work may become infeasible rather than being silently reassigned."
+  },
+  {
+    "id": "FR-248",
+    "title": "Final-PM deactivation guard [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given user A is a project's only active PM, When the Account operator attempts to deactivate A, Then the request is rejected with that project identified and A remains active."
+    ],
+    "statement": "The system shall reject an Account operator's account-deactivation request when the account is the final active PM of a project, identifying each project requiring a responsibility transfer.",
+    "metadata": "Actor: Account operator  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Carries the existing final-active-PM protection through the new account-deactivation action."
+  },
+  {
+    "id": "FR-249",
+    "title": "Member-removal work guard [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a member owns an unstarted or IN_PROGRESS task, When the PM requests membership removal, Then removal is rejected and the blocking task identifiers are shown."
+    ],
+    "statement": "The system shall reject a PM's membership-removal request while the member owns any unfinished executable task, identifying the tasks preventing removal.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "[PROPOSED] Unstarted work must first be reassigned or withdrawn through effect authorization; started work must complete before membership removal. No started-task handover feature is introduced."
+  },
+  {
+    "id": "FR-250",
+    "title": "Reviewer permission after removal [PROPOSED]",
+    "group": "A. Accounts, project setup and responsibilities",
+    "criteria": [
+      "Given a removable member has reviewer permission, When the PM removes that member, Then the former member cannot review criteria or evidence for that project."
+    ],
+    "statement": "The system shall end a removed member's project reviewer permission when the PM completes membership removal.",
+    "metadata": "Actor: PM; removed member  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Historical reviewer decisions retain the original person's identity."
+  },
+  {
+    "id": "FR-115",
+    "title": "Skill label creation",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a project skill catalogue, When the PM creates the label API, Then API is selectable in Developer skill submissions and task skill requirements."
+    ],
+    "statement": "The system shall allow a PM to create a named project skill label for selection in Developer skill submissions and task skill requirements.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-011"
+  },
+  {
+    "id": "FR-116",
+    "title": "Skill label revision",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given Developer and task records reference skill Web, When the PM renames that label Web UI, Then the existing records still reference the same skill with its revised label."
+    ],
+    "statement": "The system shall allow a PM to revise a project skill label while preserving the existing Developer and task references to that skill.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-011"
+  },
+  {
+    "id": "FR-117",
+    "title": "Developer skill submission",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a developer has submitted a new skill, When assignment eligibility is checked before PM confirmation, Then the unconfirmed skill does not qualify the developer for that skill requirement."
+    ],
+    "statement": "The system shall allow a developer to submit their own skill information for PM review without treating an unconfirmed submission as assignment-eligibility input.",
+    "metadata": "Actor: Developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-012"
+  },
+  {
+    "id": "FR-118",
+    "title": "Skill confirmation and correction",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a submitted developer skill, When the PM corrects its value and confirms it, Then assignment eligibility uses the confirmed value rather than the original submission."
+    ],
+    "statement": "The system shall allow a PM to confirm or correct submitted developer skills before those skills are used to determine task-assignment eligibility.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-012"
+  },
+  {
+    "id": "FR-119",
+    "title": "Working-capacity submissions [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a developer’s Monday capacity is confirmed as four person-hours, When a revised six-hour submission awaits PM confirmation, Then scheduling continues using the four confirmed hours."
+    ],
+    "statement": "The system shall allow a PM to submit project-member capacity or a Developer to submit their own capacity, retaining submissions as proposed inputs until PM confirmation.",
+    "metadata": "Actor: PM; developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-013",
+    "rationale": "[PROPOSED] Developers submit their own capacity; PMs submit for project developers. P-CALENDAR defaults to Mon–Fri; P-UNIT is person-hours with a 0.5 minimum increment."
+  },
+  {
+    "id": "FR-120",
+    "title": "Capacity calendar and units [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given default P-CALENDAR and P-UNIT, When a developer opens capacity entry, Then the working week is Mon–Fri and capacity is expressed in person-hours."
+    ],
+    "statement": "The system shall show PMs and developers working-day and capacity submissions in the project calendar and person-hour increment defined by P-CALENDAR and P-UNIT.",
+    "metadata": "Actor: PM; developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-013",
+    "rationale": "[PROPOSED] P-CALENDAR=Mon–Fri; P-UNIT=person-hour, minimum increment 0.5; project-local exceptions remain explicit."
+  },
+  {
+    "id": "FR-121",
+    "title": "Capacity increment rejection [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given P-UNIT has a 0.5 person-hour minimum increment, When a developer submits 0.25 person-hours, Then the value is rejected with the required increment displayed."
+    ],
+    "statement": "The system shall reject a PM or Developer capacity submission outside the increment defined by P-UNIT, displaying the accepted increment without saving the invalid value.",
+    "metadata": "Actor: PM; developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-013",
+    "rationale": "[PROPOSED] P-CALENDAR=Mon–Fri; P-UNIT=person-hour, minimum increment 0.5; project-local exceptions remain explicit."
+  },
+  {
+    "id": "FR-122",
+    "title": "Availability exception submission [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given confirmed availability for a developer, When that developer submits leave for a working day, Then the leave is recorded as proposed and confirmed availability remains authoritative."
+    ],
+    "statement": "The system shall allow a PM to propose project-member availability exceptions or a Developer to propose their own leave, absences and temporary availability changes for PM confirmation.",
+    "metadata": "Actor: PM; developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-014",
+    "rationale": "[PROPOSED] Developers submit their own availability changes; the PM can submit for project developers, with PM confirmation required for both."
+  },
+  {
+    "id": "FR-123",
+    "title": "Availability exception confirmation",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given proposed leave covers a working day, When the PM confirms it, Then planning uses the confirmed absence rather than the developer’s previous availability for that day."
+    ],
+    "statement": "The system shall allow a PM to confirm proposed leave, absences and temporary availability changes before those changes replace the developer availability used for planning.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-014"
+  },
+  {
+    "id": "FR-124",
+    "title": "External capacity reservations",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a developer has six declared person-hours on Monday, When the PM records two hours reserved for another commitment, Then Monday displays that two-hour external reservation."
+    ],
+    "statement": "The system shall allow a PM to record developer capacity reserved for commitments outside the selected project, identifying the affected developer and planning periods.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-015"
+  },
+  {
+    "id": "FR-125",
+    "title": "Usable capacity calculation",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a developer has six person-hours of confirmed capacity and two reserved externally on Monday, When the PM views usable capacity, Then four person-hours are available for project work."
+    ],
+    "statement": "The system shall show a PM usable project capacity after subtracting confirmed external reservations from the developer’s declared working capacity for each affected period.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-015"
+  },
+  {
+    "id": "FR-126",
+    "title": "Planning-input review",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a valid pending capacity submission, When the PM reviews and confirms it, Then subsequent scheduling uses that confirmed submission and identifies it as the authoritative input."
+    ],
+    "statement": "The system shall allow a PM to review and confirm capacity submissions before they become authoritative scheduling inputs for developers in the selected project.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-016"
+  },
+  {
+    "id": "FR-127",
+    "title": "Invalid planning-input rejection",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a submission with missing skills and calendar, When the PM attempts confirmation, Then confirmation is rejected and both missing inputs are identified.",
+      "Given negative capacity or reservations greater than declared capacity, When the PM attempts confirmation, Then confirmation is rejected and the invalid developer values are displayed."
+    ],
+    "statement": "The system shall reject PM confirmation of scheduling inputs with missing skills, missing calendars, negative values or reservations exceeding declared capacity, identifying each detected error.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-016"
+  },
+  {
+    "id": "FR-251",
+    "title": "Removed-member planning records [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a removable member has future leave entries, When the PM removes the member and requests a new plan, Then the removed member supplies no planning capacity and historical leave remains inspectable."
+    ],
+    "statement": "The system shall exclude a removed member's future availability and leave entries from subsequent project planning while preserving historical entries for the PM's inspection.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Membership removal is not deletion of historical calendar records or completed-task ownership."
+  },
+  {
+    "id": "FR-262",
+    "title": "Deactivated-account planning effect [PROPOSED]",
+    "group": "B. Skills, capacity and availability",
+    "criteria": [
+      "Given a deactivated Developer owns unfinished work, When the PM requests a new plan, Then that account contributes no future capacity and its started ownership/history is not silently reassigned."
+    ],
+    "statement": "The system shall exclude a deactivated account’s future capacity from subsequent project planning, showing the PM any started work that remains locked to that inactive owner.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "[PROPOSED] Deactivation can make a plan infeasible or incomplete; retained history and ownership are not proof that the former capacity remains usable."
+  },
+  {
+    "id": "FR-128",
+    "title": "Manual requirement creation",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a selected project, When the PM creates a requirement with a title, description and priority, Then a draft is saved with a stable identifier and those values."
+    ],
+    "statement": "The system shall allow a PM to create a draft requirement with a stable identifier, title, description and priority in the selected project.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-017"
+  },
+  {
+    "id": "FR-129",
+    "title": "Draft requirement editing",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a draft revision of a BASELINED requirement, When the PM changes its description and priority, Then the draft retains its identifier and the BASELINED version remains unchanged."
+    ],
+    "statement": "The system shall allow a PM to edit a draft requirement’s title, description and priority without changing its stable identifier or any BASELINED requirement version.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-017"
+  },
+  {
+    "id": "FR-130",
+    "title": "Requirement version retention",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given requirement version one is BASELINED, When a revised version later becomes BASELINED, Then the PM can still inspect version one with its original content."
+    ],
+    "statement": "The system shall retain each BASELINED requirement version for PM inspection when a proposed revision is created or a later version becomes BASELINED.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-018",
+    "crossReference": "FR-151, FR-152, FR-153"
+  },
+  {
+    "id": "FR-131",
+    "title": "Requirement revision distinction",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a current BASELINED requirement and an edited draft revision, When the PM views requirement versions, Then the current baseline and proposed revision have distinct visible states."
+    ],
+    "statement": "The system shall show a PM the current BASELINED requirement version separately from a proposed revision, reserving BASELINED status for versions included in an authorized planning baseline.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-018",
+    "crossReference": "FR-151, FR-152, FR-153"
+  },
+  {
+    "id": "FR-132",
+    "title": "Clarification questions and answers",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a draft requirement with an unanswered question, When the PM records its answer, Then the question and answer remain linked to that draft and the unresolved indicator clears."
+    ],
+    "statement": "The system shall allow a PM to record clarification questions and answers against a specified requirement version or draft, visibly distinguishing unanswered questions from answered questions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-019"
+  },
+  {
+    "id": "FR-133",
+    "title": "Explicit planning assumptions",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given an unresolved client decision on a requirement draft, When the PM records a provisional planning assumption, Then that assumption remains linked to the draft during baseline review."
+    ],
+    "statement": "The system shall allow a PM to record explicit planning assumptions against a specified requirement version or draft for inspection during subsequent planning review.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-019"
+  },
+  {
+    "id": "FR-134",
+    "title": "AI clarification suggestions",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given external AI processing is enabled and source requirements are supplied, When clarification generation succeeds, Then the PM sees SUGGESTED questions linked to those requirements and recorded assumptions."
+    ],
+    "statement": "The system shall present a PM with SUGGESTED clarification questions generated from supplied requirements when external AI processing is enabled, identifying the source requirements and assumptions used.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-020"
+  },
+  {
+    "id": "FR-135",
+    "title": "AI planning suggestions",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given enabled external AI processing and supplied requirements, When planning generation succeeds, Then the PM can review tasks, skills, estimates and criteria labelled SUGGESTED with source and assumption links."
+    ],
+    "statement": "The system shall present a PM with SUGGESTED tasks, skills, effort estimates and acceptance criteria when external AI processing is enabled, identifying source requirements and assumptions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-020"
+  },
+  {
+    "id": "FR-136",
+    "title": "Exact duplicate warnings [PROPOSED]",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given two requirement descriptions differ only in letter case and repeated or leading whitespace, When the PM runs content checks, Then both are identified in a duplicate warning."
+    ],
+    "statement": "The system shall warn a PM about requirement or task descriptions matching the duplicate rule in P-WARNINGS, identifying both records for human review.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-021",
+    "rationale": "[PROPOSED] Compare descriptions within the same item type after ignoring case, trimming ends and collapsing whitespace runs; a warning is not a decision to merge records."
+  },
+  {
+    "id": "FR-137",
+    "title": "Explicit ambiguity warnings [PROPOSED]",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a task contains TBD and soon, When the PM runs content checks, Then the task receives review hints identifying both standalone tokens.",
+      "Given a requirement contains they, When the PM runs content checks, Then a review hint identifies that token without asserting that its meaning is necessarily ambiguous."
+    ],
+    "statement": "The system shall warn a PM about requirement or task text containing a standalone review-hint token in P-WARNINGS, identifying the token and affected record.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-021",
+    "rationale": "[PROPOSED] Minimum lexical review hints are intentionally conservative; a correct referent may exist. They prompt human clarification, do not prove semantic ambiguity and do not block a baseline when explicitly acknowledged."
+  },
+  {
+    "id": "FR-138",
+    "title": "Unimplemented requirement warnings",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a requirement has no linked implementing task, When the PM checks planning coverage, Then the requirement appears in an uncovered-work warning and no task is created."
+    ],
+    "statement": "The system shall warn a PM when a requirement has no linked implementation task, identifying the uncovered requirement without creating implementation work automatically.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-021"
+  },
+  {
+    "id": "FR-139",
+    "title": "Warning-only content handling",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given two descriptions trigger a duplicate warning, When the PM completes the content check, Then both records retain their identifiers and content with no automatic merge or deletion."
+    ],
+    "statement": "The system shall retain requirement and task records unchanged when issuing duplicate, ambiguity or implementation-coverage warnings to a PM, without automatically merging or deleting records.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-021"
+  },
+  {
+    "id": "FR-140",
+    "title": "Suggestion inspection",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given generated SUGGESTED tasks and criteria, When the PM opens a suggestion, Then its content, source requirements, assumptions and SUGGESTED state are displayed without changing the baseline."
+    ],
+    "statement": "The system shall allow a PM to inspect generated suggestions with their source requirements, assumptions and current review states before choosing a disposition for each suggestion.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-022"
+  },
+  {
+    "id": "FR-141",
+    "title": "Suggestion correction",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a SUGGESTED task with an incorrect estimate, When the PM corrects the estimate, Then the corrected content remains unbaselined and does not change the active plan."
+    ],
+    "statement": "The system shall allow a PM to correct generated suggestion content while retaining it as unbaselined planning content awaiting explicit acceptance and planning authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-022"
+  },
+  {
+    "id": "FR-142",
+    "title": "Suggestion draft acceptance",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a SUGGESTED acceptance criterion, When the PM accepts it, Then it becomes ACCEPTED_DRAFT without becoming AGREED or changing the authorized planning baseline."
+    ],
+    "statement": "The system shall allow a PM to accept a SUGGESTED item into ACCEPTED_DRAFT state, leaving planning-baseline authorization and reviewer agreement of criteria as separate decisions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-022"
+  },
+  {
+    "id": "FR-143",
+    "title": "Suggestion rejection",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a SUGGESTED task, When the PM rejects it, Then its state becomes REJECTED and it is excluded from the planning baseline being prepared."
+    ],
+    "statement": "The system shall allow a PM to reject a generated suggestion into REJECTED state, excluding that suggestion from the planning input submitted for baseline authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-022"
+  },
+  {
+    "id": "FR-144",
+    "title": "Manual planning continuation",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given AI generation is unavailable, When the PM manually enters a requirement, task, draft criterion and link, Then the saved draft content remains available for planning review."
+    ],
+    "statement": "The system shall allow a PM to enter and correct requirements, tasks, draft criteria and traceability links manually without requiring successful AI generation or external AI processing.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-023"
+  },
+  {
+    "id": "FR-145",
+    "title": "Generated-draft repair limit [PROPOSED]",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given P-AI-REPAIRS equals two and the initial draft is invalid, When both correction attempts remain invalid, Then no third additional correction attempt is made."
+    ],
+    "statement": "The system shall allow a PM’s generation request up to P-AI-REPAIRS additional automated correction attempts after an invalid initial draft, stopping when validation succeeds or the limit is reached.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-023",
+    "rationale": "[PROPOSED] P-AI-REPAIRS=2 additional correction attempts after the initial generation; a valid corrected draft remains reviewable draft content, not authorized planning input."
+  },
+  {
+    "id": "FR-146",
+    "title": "Generation failure reporting",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given generation fails or two additional repairs leave a draft invalid, When processing ends, Then the PM sees the problem, the invalid draft is not accepted, and manual entry remains available."
+    ],
+    "statement": "The system shall report generation failure or exhausted invalid-draft corrections to the requesting PM without accepting the invalid draft, while leaving manual correction and entry available.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-023"
+  },
+  {
+    "id": "FR-147",
+    "title": "Criterion drafting",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a specific requirement version, When a PM or authorized reviewer creates an expected-behaviour criterion, Then the draft criterion references that version and is not automatically AGREED."
+    ],
+    "statement": "The system shall allow a PM or authorized reviewer to define acceptance criteria describing observable expected behaviour against a specific requirement version without automatically marking those criteria AGREED.",
+    "metadata": "Actor: PM; authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-024"
+  },
+  {
+    "id": "FR-148",
+    "title": "Criterion revision",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given an AGREED criterion, When a PM drafts revised expected behaviour, Then the revision references the requirement version and remains unagreed until an authorized reviewer explicitly agrees it."
+    ],
+    "statement": "The system shall allow a PM or authorized reviewer to draft revisions to a version-linked acceptance criterion, requiring explicit authorized-reviewer agreement before revised content becomes AGREED.",
+    "metadata": "Actor: PM; authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-024"
+  },
+  {
+    "id": "FR-149",
+    "title": "Traceability link drafting",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a requirement version, criterion and implementing task, When the PM drafts their traceability links, Then each link displays its exact endpoints and SUGGESTED state."
+    ],
+    "statement": "The system shall allow a PM to create or revise suggested links among requirement versions, acceptance criteria and implementing tasks, identifying each endpoint and the suggested link state.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-025"
+  },
+  {
+    "id": "FR-150",
+    "title": "Traceability link confirmation",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given two suggested requirement-to-task links, When the PM confirms one after review, Then that link is CONFIRMED and the other remains visibly SUGGESTED."
+    ],
+    "statement": "The system shall allow a PM to review and confirm suggested requirement-version, criterion and task links, visibly distinguishing confirmed links from links still awaiting review.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-025"
+  },
+  {
+    "id": "FR-151",
+    "title": "Planning baseline authorization",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given reviewed requirements and tasks with no structural errors, When the PM authorizes their planning baseline, Then the included requirement versions and task specifications become BASELINED.",
+      "Given a dependency cycle remains in reviewed tasks, When the PM requests planning authorization, Then authorization is rejected and the cycle is identified."
+    ],
+    "statement": "The system shall allow a PM to authorize a reviewed planning baseline only after structural errors are resolved, marking included requirement versions and task specifications BASELINED.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-026"
+  },
+  {
+    "id": "FR-152",
+    "title": "Baseline assumption retention",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given an uncovered requirement warning and an explicit acknowledged assumption, When the PM authorizes the baseline, Then both remain inspectable with that baseline rather than disappearing."
+    ],
+    "statement": "The system shall retain explicitly acknowledged planning assumptions and coverage warnings with the authorized baseline so the PM can inspect the qualifications accepted during planning authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-026"
+  },
+  {
+    "id": "FR-153",
+    "title": "Separate criterion agreement",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a baseline contains an unagreed criterion and its PM also has reviewer permission, When that PM authorizes only the baseline, Then the criterion remains unagreed."
+    ],
+    "statement": "The system shall leave acceptance-criterion agreement unchanged when a PM authorizes a planning baseline, requiring an explicit authorized-reviewer decision to mark any criterion AGREED.",
+    "metadata": "Actor: PM; authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-026"
+  },
+  {
+    "id": "FR-257",
+    "title": "AI generation provenance [PROPOSED]",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given a generated task suggestion based on requirement version 2, When the PM inspects provenance, Then its provider/model identifier, generation time and version-2 input reference are shown."
+    ],
+    "statement": "The system shall show the PM the provider/model identifier, generation time and exact input-version references for each AI-generated artifact.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Generation provenance is not a claim of reproducible hosted-model output or semantic correctness."
+  },
+  {
+    "id": "FR-258",
+    "title": "Visible AI-origin label [PROPOSED]",
+    "group": "C. Requirements, clarification and assisted planning",
+    "criteria": [
+      "Given an AI-generated task subsequently baselined by the PM, When an authorized member views it, Then its AI-origin label remains visible alongside its current state."
+    ],
+    "statement": "The system shall label an AI-origin artifact for its authorized viewers throughout SUGGESTED, ACCEPTED_DRAFT and BASELINED states.",
+    "metadata": "Actor: Authorized member  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Human acceptance does not erase how a draft originated."
+  },
+  {
+    "id": "FR-154",
+    "title": "Draft task creation",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a selected project, When the PM supplies all task planning fields, Then a draft task records the description, efforts, skills, priority, scope status, ready date and milestone."
+    ],
+    "statement": "The system shall allow a PM to create a draft task with title, description, estimated and remaining effort, required skills, priority, mandatory/optional status, earliest-ready date and milestone.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-027"
+  },
+  {
+    "id": "FR-155",
+    "title": "Draft task editing",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a task remains draft, When the PM revises its effort and milestone, Then the draft displays those revised values without modifying any BASELINED task specification."
+    ],
+    "statement": "The system shall allow a PM to edit a draft task’s title, description, effort estimates, required skills, priority, mandatory/optional status, earliest-ready date and milestone before planning authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-027"
+  },
+  {
+    "id": "FR-156",
+    "title": "Task hierarchy organization",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given three draft tasks, When the PM places two executable tasks under a group task, Then the hierarchy displays the group and its two executable leaves."
+    ],
+    "statement": "The system shall allow a PM to organize tasks into groups and subtasks, distinguishing executable leaf tasks from groups that aggregate child work.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-028"
+  },
+  {
+    "id": "FR-157",
+    "title": "Executable leaf scheduling",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a group containing two executable leaf tasks, When the PM requests scheduling, Then only the two leaves receive scheduled allocations and the group receives no separate allocation."
+    ],
+    "statement": "The system shall include only executable leaf tasks in a PM’s scheduling request, excluding group tasks from separately assigned or scheduled work.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-028"
+  },
+  {
+    "id": "FR-158",
+    "title": "Nonduplicated group totals",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a nested group contains executable tasks estimated at two and three person-hours, When the PM inspects its total, Then five person-hours are shown without additional parent effort."
+    ],
+    "statement": "The system shall show a PM group effort totals aggregated from executable descendant tasks without counting intermediate groups or parent effort as additional work.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-028"
+  },
+  {
+    "id": "FR-029",
+    "title": "Finish-to-start dependencies",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given two executable leaf tasks, When the PM makes task B dependent on task A, Then B cannot start before A finishes and their hierarchy remains unchanged."
+    ],
+    "statement": "The system shall allow a PM to define and revise finish-to-start dependencies between executable leaf tasks independently of parent/subtask relationships.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-029"
+  },
+  {
+    "id": "FR-159",
+    "title": "Invalid task-reference rejection",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given an edit refers to a nonexistent task identifier, When the PM saves the relationship, Then the edit is rejected and the missing identifier is displayed."
+    ],
+    "statement": "The system shall reject a PM’s dependency or hierarchy edit containing nonexistent task references, displaying the invalid references without saving the invalid relationship.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-030"
+  },
+  {
+    "id": "FR-160",
+    "title": "Invalid dependency-endpoint rejection",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a group task and an executable task, When the PM proposes a group endpoint or a self-dependency, Then the dependency is rejected and the offending relationship is identified."
+    ],
+    "statement": "The system shall reject a PM’s dependency edit with a group-task endpoint or identical predecessor and successor, identifying the offending tasks and relationship.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-030"
+  },
+  {
+    "id": "FR-161",
+    "title": "Cycle rejection",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given A precedes B and B precedes C, When the PM adds C before A, Then the dependency edit is rejected with the A–B–C–A cycle identified.",
+      "Given group A contains group B, When the PM places A under B, Then the hierarchy edit is rejected with the cyclic parent path identified."
+    ],
+    "statement": "The system shall reject a PM’s dependency or hierarchy edit that creates a cycle, displaying the task relationship path that closes the cycle.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-030"
+  },
+  {
+    "id": "FR-162",
+    "title": "Required task-field validation",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given an executable task lacks required skills and has negative remaining effort, When the PM submits it for planning authorization, Then authorization is blocked and both offending fields are identified."
+    ],
+    "statement": "The system shall reject a PM’s submission for planning authorization when required task fields are missing or invalid, identifying each offending task and field.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-030"
+  },
+  {
+    "id": "FR-031",
+    "title": "Task relationship inspection",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given an authorized member views a linked leaf task, When they open its relationships, Then its predecessors, successors, parent and requirement/criterion links are displayed within V1."
+    ],
+    "statement": "The system shall allow an authorized project member to inspect a task’s predecessors, successors, parent, subtasks and requirement-version and criterion links within visibility rule V1.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-031"
+  },
+  {
+    "id": "FR-163",
+    "title": "Task specification states",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a BASELINED task specification, When the PM creates an edited draft, Then both are distinguishable and the BASELINED specification retains its previously authorized content."
+    ],
+    "statement": "The system shall show a PM editable task drafts separately from BASELINED task specifications included in an authorized planning baseline, retaining the baseline while revisions are drafted.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-032"
+  },
+  {
+    "id": "FR-164",
+    "title": "Controlled consequential task edits",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a task has a BASELINED specification and an ACTIVE assignment, When the PM proposes revised scope or owner, Then a reviewable proposal appears and live values remain unchanged."
+    ],
+    "statement": "The system shall route a PM’s proposed changes to BASELINED scope, active assignments or active dates into review, leaving live values unchanged until PM effect authorization and successful application.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-032"
+  },
+  {
+    "id": "FR-165",
+    "title": "Actual work preservation",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a task has recorded actual start and completion, When a later planning revision changes its displayed status, Then its original actual dates and completion history remain inspectable."
+    ],
+    "statement": "The system shall retain recorded actual starts, completions and completed-task history for authorized project members when planning specifications, assignments or display statuses are subsequently revised.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-033"
+  },
+  {
+    "id": "FR-166",
+    "title": "Started-task reassignment rejection",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a task has recorded an actual start under developer A, When the PM requests routine reassignment to developer B, Then reassignment is rejected and A remains responsible."
+    ],
+    "statement": "The system shall reject a PM’s routine reassignment of a task with recorded actual start, retaining the responsible developer and recorded work facts.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-033"
+  },
+  {
+    "id": "FR-167",
+    "title": "Linked completed-scope rework",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given a completed task requires additional work, When the PM creates linked rework, Then a separate task references the completed scope and the original completion and history remain intact."
+    ],
+    "statement": "The system shall allow a PM to create a separate rework task linked to completed scope, retaining the original task’s completion and history without reopening or erasing it.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-033"
+  },
+  {
+    "id": "FR-168",
+    "title": "Unstarted draft removal [PROPOSED]",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given an unstarted draft task has no dependent references, When the PM removes it, Then the task is removed from the draft plan.",
+      "Given another task depends on an unstarted draft, When the PM attempts removal without resolving that reference, Then removal is rejected and the affected dependency is shown."
+    ],
+    "statement": "The system shall allow a PM to remove an unstarted draft task only after checking its dependency relationships, rejecting removal that leaves an unresolved task reference.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-034",
+    "rationale": "[PROPOSED] Dependency checking blocks removal until dangling references are resolved; historical BASELINED versions remain retained."
+  },
+  {
+    "id": "FR-169",
+    "title": "Baselined task withdrawal proposal",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given unstarted BASELINED work has dependent tasks, When the PM proposes withdrawal, Then review shows the affected dependencies and earlier versions remain inspectable without immediate live withdrawal."
+    ],
+    "statement": "The system shall allow a PM to propose withdrawal of unstarted BASELINED work, identifying affected dependencies and retaining references to earlier BASELINED task versions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-034"
+  },
+  {
+    "id": "FR-252",
+    "title": "Manual initial assignment or reassignment [PROPOSED]",
+    "group": "D. Task structure and planning rules",
+    "criteria": [
+      "Given an unstarted task, When the PM proposes its initial owner or a different owner, Then the proposal records the chosen Developer without changing the ACTIVE schedule."
+    ],
+    "statement": "The system shall allow the PM to submit an owner-choice proposal for an unstarted executable task, naming the proposed Developer for effect authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Eligibility and whole-plan feasibility are checked before activation under the scheduling and effect-authorization requirements."
+  },
+  {
+    "id": "FR-170",
+    "title": "Schedule proposal request",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given BASELINED tasks and confirmed planning inputs, When the PM requests scheduling for a selected project, Then a proposal request identifies those task versions and inputs without activating a schedule."
+    ],
+    "statement": "The system shall allow the PM to request a schedule proposal for BASELINED executable tasks using confirmed team skills, capacity, availability, dependencies and registered delivery commitments for the selected project.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-035",
+    "crossReference": "FR-151, FR-152, FR-153"
+  },
+  {
+    "id": "FR-171",
+    "title": "Incomplete scheduling inputs",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given an unfinished task with no remaining-effort estimate, When the PM requests scheduling, Then the result identifies the task and missing estimate as INCOMPLETE_INPUT rather than producing assumed dates."
+    ],
+    "statement": "The system shall identify for the requesting PM each missing mandatory scheduling input and affected task, reporting INCOMPLETE_INPUT when those omissions prevent evaluation of the selected project plan.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-035",
+    "crossReference": "FR-151, FR-152, FR-153"
+  },
+  {
+    "id": "FR-036",
+    "title": "Constraint-respecting task allocation",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a candidate with skills, capacity, leave, reservations and ready dates recorded, When its allocations are inspected, Then every task has one qualified owner and consumes only usable capacity after readiness.",
+      "Given finish-to-start dependencies and a hard delivery commitment, When a candidate is offered to the PM, Then each successor starts after predecessor completion and all scheduled work satisfies the hard commitment."
+    ],
+    "statement": "The system shall provide the PM with candidate task owners and dates assigning one eligible developer per executable task while satisfying confirmed skills, usable capacity, leave, external reservations, readiness, dependencies and hard delivery constraints.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-036"
+  },
+  {
+    "id": "FR-172",
+    "title": "Historical completion preservation during scheduling",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a completed task and a partly completed task, When the PM requests remaining-work scheduling, Then actual starts and completions remain unchanged and only outstanding effort receives future allocations."
+    ],
+    "statement": "The system shall preserve recorded actual task starts and completions when presenting the PM with a remaining-work schedule, allocating future capacity only to outstanding work from the planning cutoff.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-037"
+  },
+  {
+    "id": "FR-173",
+    "title": "Started-task owner preservation",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given an IN_PROGRESS task owned by Developer A and available Developer B, When remaining work is scheduled after a capacity change, Then the proposed owner remains Developer A."
+    ],
+    "statement": "The system shall retain each started task’s locked responsible developer in remaining-work schedule proposals presented to the PM, including proposals generated after changes to capacity or delivery commitments.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-037"
+  },
+  {
+    "id": "FR-174",
+    "title": "Unresolved-blocker scheduling guard",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given an OPEN blocker with no confirmed earliest-ready date, When the PM requests a live-input schedule, Then the affected task is reported as INCOMPLETE_INPUT and the blocker remains OPEN.",
+      "Given an OPEN blocker with a confirmed earliest-ready date, When remaining work is scheduled, Then productive work begins no earlier than that date and the blocker remains OPEN."
+    ],
+    "statement": "The system shall report INCOMPLETE_INPUT to the PM for outstanding work blocked without a confirmed earliest-ready date, preserving OPEN blockers and applying any confirmed readiness restriction to proposed task dates.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-037"
+  },
+  {
+    "id": "FR-038",
+    "title": "Schedule proposal contents [PROPOSED]",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a proposal covering two milestones and a preferred target, When the PM inspects it, Then owners, dates, projected finishes, positive lateness, input versions and the ordered objective values are visible."
+    ],
+    "statement": "The system shall show the PM each schedule proposal’s task owners and dates, milestone and project completion projections, preferred-target lateness, input versions and P-OBJECTIVE component values in priority order.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-038",
+    "rationale": "P-OBJECTIVE [PROPOSED]: minimize weighted positive preferred-target lateness across registered commitments once each; weights low=1, normal=2, high=3; then project elapsed duration; then owner-change count; then summed absolute start-date movement. Hard constraints remain mandatory."
+  },
+  {
+    "id": "FR-039",
+    "title": "Candidate validation guard",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a candidate assigning a developer without a required confirmed skill, When candidate validation completes, Then the PM sees the task and skill violation and cannot select that candidate for activation.",
+      "Given a candidate exceeding usable capacity or breaking a dependency or hard commitment, When validation completes, Then the PM sees each detected violation and that candidate is unavailable for activation."
+    ],
+    "statement": "The system shall reject a scheduling candidate that violates declared planning constraints, showing the PM the affected tasks and violated rules while excluding that candidate from choices available for activation.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-039"
+  },
+  {
+    "id": "FR-175",
+    "title": "Analysis outcome classification",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a validated feasible candidate without optimality proof, When analysis finishes, Then its outcome is VALID_FEASIBLE; with proof against P-OBJECTIVE it is PROVEN_OPTIMAL, and infeasibility requires proof within the declared scope.",
+      "Given missing mandatory inputs, invalid supplied inputs, or analysis producing neither a validated candidate nor proof, When outcomes are published, Then they are respectively INCOMPLETE_INPUT, INVALID_INPUT, or INCONCLUSIVE."
+    ],
+    "statement": "The system shall report to the PM an analysis outcome of VALID_FEASIBLE, PROVEN_OPTIMAL, PROVEN_INFEASIBLE, INVALID_INPUT, INCOMPLETE_INPUT or INCONCLUSIVE according to candidate validity, input completeness and established proof within the declared planning scope.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-040",
+    "crossReference": "FR-235, FR-236, FR-237",
+    "rationale": "Analysis outcomes are separate from FR-235, FR-236, FR-237 job states: SUCCEEDED means an analysis result was produced, including infeasible or inconclusive results; FAILED means execution failed."
+  },
+  {
+    "id": "FR-176",
+    "title": "Analysis stop-condition classification [PROPOSED]",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given analysis reaching P-ANALYSIS-LIMIT without a valid candidate or proof, When the result is published, Then the PM receives INCONCLUSIVE rather than a claim of optimality or infeasibility.",
+      "Given analysis stopping after exhaustion or expiry with a validated feasible candidate but no optimality proof, When the result is published, Then the PM receives VALID_FEASIBLE and the validated candidate."
+    ],
+    "statement": "The system shall stop candidate analysis at P-ANALYSIS-LIMIT and report INCONCLUSIVE to the PM after exhaustion or expiry unless a validated feasible candidate or proof supports a more conclusive outcome.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-040",
+    "crossReference": "FR-235, FR-236, FR-237",
+    "rationale": "P-ANALYSIS-LIMIT [PROPOSED] = 10 seconds per candidate; this is an analysis stop condition, not a response-time guarantee."
+  },
+  {
+    "id": "FR-041",
+    "title": "Evidence-based feasibility explanation",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given no developer meets a task’s confirmed skill requirements and another suspected capacity issue lacks confirmation, When the PM inspects explanations, Then the skill conflict is confirmed and the capacity suspicion is explicitly unconfirmed."
+    ],
+    "statement": "The system shall show the PM analysis conflicts concerning eligible developers, usable capacity or commitments, labelling each explanation as a confirmed conflict or an unconfirmed cause and citing its supporting recorded inputs.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-041"
+  },
+  {
+    "id": "FR-177",
+    "title": "Schedule timeline inspection",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a CANDIDATE schedule and an ACTIVE schedule, When a member selects each timeline, Then its task/milestone dates, version and CANDIDATE/ACTIVE state are shown."
+    ],
+    "statement": "The system shall allow project members to inspect task-and-milestone timelines for CANDIDATE or ACTIVE schedules, identifying the selected schedule version and state.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-042"
+  },
+  {
+    "id": "FR-178",
+    "title": "Developer workload inspection",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a selected schedule, When a member opens Developer workload, Then each Developer/date shows its allocation and confirmed usable capacity with the selected schedule version."
+    ],
+    "statement": "The system shall allow project members to inspect allocated effort and usable capacity per Developer and date for a selected CANDIDATE or ACTIVE schedule.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-042"
+  },
+  {
+    "id": "FR-179",
+    "title": "Schedule history inspection",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given a newly activated schedule replacing an earlier schedule with different commitments, When a member inspects schedule history, Then both versions and their own commitments remain visible with the current ACTIVE version identified."
+    ],
+    "statement": "The system shall allow project members to inspect retained previously ACTIVE schedule versions and their associated delivery commitments, distinguishing them from the currently ACTIVE schedule and newly computed projections.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-043"
+  },
+  {
+    "id": "FR-180",
+    "title": "Active schedule preservation",
+    "group": "E. Scheduling and feasibility",
+    "criteria": [
+      "Given an ACTIVE finish date and a later execution-based projection, When a developer records progress and the PM recalculates, Then the ACTIVE date remains unchanged until the PM approves specific replacement effects."
+    ],
+    "statement": "The system shall retain ACTIVE task dates and delivery commitments when developers record execution updates or the PM requests projections, replacing those dates or commitments only through PM effect authorization and successful application of reviewed effects.",
+    "metadata": "Actor: Developer; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-043"
+  },
+  {
+    "id": "FR-181",
+    "title": "Own-task implementation updates [PROPOSED]",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given the Developer owns a NOT_STARTED task, When they start it, Then it becomes IN_PROGRESS with its actual start recorded.",
+      "Given the Developer owns an IN_PROGRESS task, When they complete it, Then it becomes IMPLEMENTATION_COMPLETE with its actual completion recorded."
+    ],
+    "statement": "The system shall allow the assigned Developer to change their task implementation state through the defined forward transitions, recording actual event times for each accepted transition.",
+    "metadata": "Actor: Assigned developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-044",
+    "rationale": "[PROPOSED] Ordinary transitions are NOT_STARTED → IN_PROGRESS → IMPLEMENTATION_COMPLETE; historical corrections follow FR-191, FR-192 rather than ordinary backward transitions."
+  },
+  {
+    "id": "FR-182",
+    "title": "Implementation-transition rejection [PROPOSED]",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a developer submits another owner’s update or requests NOT_STARTED directly to IMPLEMENTATION_COMPLETE, When the update is checked, Then it is rejected with a reason and the recorded state and actual history remain unchanged."
+    ],
+    "statement": "The system shall reject implementation updates submitted for another developer’s task or outside the permitted state transitions, showing the submitting developer the rejection reason while retaining the recorded implementation state and actual history.",
+    "metadata": "Actor: Developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-044",
+    "rationale": "[PROPOSED] Ordinary transitions follow the forward-only implementation lifecycle; blockers are separate OPEN/RESOLVED records."
+  },
+  {
+    "id": "FR-183",
+    "title": "Individual work recording [PROPOSED]",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a developer owns a task, When they record two hours of work with a date and description, Then that entry is saved and visible to its author and the PM."
+    ],
+    "statement": "The system shall allow developers to record work performed on their assigned tasks with the work date, effort and description, making each individual work entry visible to its author and the project PM.",
+    "metadata": "Actor: Assigned developer; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-045",
+    "rationale": "[PROPOSED] V1 visibility: individual worklogs are visible to the PM and their author; other member views show task status rather than individual logs."
+  },
+  {
+    "id": "FR-184",
+    "title": "Independent remaining-effort estimates",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an original ten-hour estimate and three logged hours, When the assigned developer submits nine hours remaining, Then nine hours is retained rather than an inferred seven-hour value."
+    ],
+    "statement": "The system shall allow assigned developers to revise task remaining-effort estimates independently of work entries, retaining the submitted estimate when logged effort differs from the original estimate minus remaining effort.",
+    "metadata": "Actor: Assigned developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-045"
+  },
+  {
+    "id": "FR-185",
+    "title": "Blocker reporting",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an IN_PROGRESS task and an unresolved external dependency, When its developer records a blocker with no confirmed date, Then the blocker is OPEN with unknown readiness and implementation remains IN_PROGRESS."
+    ],
+    "statement": "The system shall allow assigned developers to raise OPEN blockers on their tasks with a description and either a confirmed earliest-ready date or an explicit indication that readiness is unknown.",
+    "metadata": "Actor: Assigned developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-046"
+  },
+  {
+    "id": "FR-186",
+    "title": "Blocker resolution",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a task with two OPEN blockers, When its developer resolves one, Then that blocker becomes RESOLVED with its history retained, the other remains OPEN and implementation status is unchanged."
+    ],
+    "statement": "The system shall allow assigned developers to resolve OPEN blockers on their tasks, retaining each blocker’s description and readiness history while recording its RESOLVED state separately from the task’s implementation status.",
+    "metadata": "Actor: Assigned developer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-046"
+  },
+  {
+    "id": "FR-187",
+    "title": "Blocker readiness qualification",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an OPEN blocker with unknown readiness and a hypothetical Friday resolution date, When a member views it and the PM schedules live work, Then Friday is labelled hypothetical and live readiness remains unknown."
+    ],
+    "statement": "The system shall distinguish for project members a blocker’s confirmed earliest-ready date, unknown readiness and explicitly hypothetical resolution-date assumptions, using only confirmed dates as live scheduling readiness inputs.",
+    "metadata": "Actor: Project member; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-046"
+  },
+  {
+    "id": "FR-047",
+    "title": "Delivery monitoring warnings",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an unfinished task past its ACTIVE finish and a successor waiting on it, When monitoring is viewed, Then overdue work and the affected dependency delay are identified against the ACTIVE version.",
+      "Given a task with more remaining effort than available capacity before its ACTIVE finish, When monitoring is viewed, Then remaining-work pressure and the quantified capacity shortfall identify the affected task and period."
+    ],
+    "statement": "The system shall show project members overdue unfinished work, dependency delays, remaining-effort pressure and capacity shortfalls by comparing recorded execution facts and outstanding demand with the ACTIVE schedule and confirmed usable capacity.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-047"
+  },
+  {
+    "id": "FR-048",
+    "title": "Bottleneck warning explanations",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a warning caused by one qualified developer’s unavailable capacity, When a member opens its explanation, Then the affected tasks, required skill, confirmed capacity and resulting shortfall are identified."
+    ],
+    "statement": "The system shall show project members the task, dependency, required-skill and capacity records supporting each workload or delivery warning, identifying the affected work and the specific recorded shortage or delay.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-048",
+    "rationale": "Warnings explain delivery and workload conditions; employee productivity or quality ranking is outside the functional scope."
+  },
+  {
+    "id": "FR-188",
+    "title": "Update provenance visibility",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a developer update and a PM-confirmed availability change used in a projection, When an authorized viewer inspects its basis, Then the update times and source records are identified within that viewer’s permissions."
+    ],
+    "statement": "The system shall show authorized viewers the recorded time and source of execution and planning updates used in a displayed status, projection or warning, subject to the record’s project visibility permissions.",
+    "metadata": "Actor: Authorized project viewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-049"
+  },
+  {
+    "id": "FR-189",
+    "title": "Missing and stale update identification [PROPOSED]",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an IN_PROGRESS task last confirmed more than two project working days ago, When a member views monitoring, Then its work facts are old; a task lacking confirmations uses actual start instead."
+    ],
+    "statement": "The system shall flag IN_PROGRESS task work facts as old for project members when P-FRESHNESS elapses since the latest work, remaining-effort or blocker confirmation, using actual start when no confirmation exists.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-049",
+    "rationale": "P-FRESHNESS [PROPOSED] = more than two project working days since latest work, remaining-effort or blocker confirmation, or actual start if none. Missing required inputs are distinct from old inputs. Long-lived scope and calendars do not require two-day reconfirmation."
+  },
+  {
+    "id": "FR-190",
+    "title": "Missing monitoring inputs",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given an unfinished task lacks required remaining effort and another has old work facts, When monitoring is inspected, Then missing remaining effort is distinguished from old facts and no unsupported current progress is asserted."
+    ],
+    "statement": "The system shall identify for project members absent required work or planning inputs used by monitoring, naming each missing record or field separately from old inputs and withholding unsupported confirmed-progress claims.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-049"
+  },
+  {
+    "id": "FR-191",
+    "title": "Reasoned execution corrections [PROPOSED]",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a developer’s incorrect effort entry, When its author or the PM submits a correction with a reason, Then the replacement, actor, time, reason and original entry remain inspectable."
+    ],
+    "statement": "The system shall allow developers to correct their own execution entries and the PM to correct project execution entries with a recorded reason, retaining the original entry alongside the correcting actor, time and replacement values.",
+    "metadata": "Actor: Developer; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-050",
+    "rationale": "[PROPOSED] Execution-correction authority is limited to the original developer and the project PM."
+  },
+  {
+    "id": "FR-192",
+    "title": "Actual-work history preservation after correction",
+    "group": "F. Work execution and delivery monitoring",
+    "criteria": [
+      "Given a task previously recorded IMPLEMENTATION_COMPLETE, When the PM corrects its displayed status with a reason, Then earlier start and completion facts remain visible alongside the correction and revised status."
+    ],
+    "statement": "The system shall preserve recorded evidence of actual task starts and completions when an authorized developer or PM corrects a displayed implementation status, retaining the earlier facts and the correction decision together.",
+    "metadata": "Actor: Developer; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-050"
+  },
+  {
+    "id": "FR-051",
+    "title": "Acceptance-criterion review [PROPOSED]",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given a BASELINED requirement and a criterion awaiting review, When a permitted reviewer agrees that criterion version, Then it becomes AGREED; rejection or correction requests leave it outside AGREED obligations."
+    ],
+    "statement": "The system shall allow reviewers holding explicit project review permission to record agreement, rejection or requested correction for an acceptance-criterion version, treating only a reviewer’s agreement as the criterion’s AGREED verification obligation.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-051",
+    "crossReference": "FR-106, FR-107",
+    "rationale": "[PROPOSED] Self-review is allowed only when the member has explicit reviewer permission; PM responsibility alone does not grant criterion-review authority."
+  },
+  {
+    "id": "FR-193",
+    "title": "Version-specific verification results",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given an AGREED criterion tied to requirement version 2, When an authorized reviewer records PASS with method, summary and applicable evidence reference, Then the saved result identifies that reviewer, time and both exact versions."
+    ],
+    "statement": "The system shall allow authorized reviewers to record a criterion-specific PASS, FAIL or INCONCLUSIVE result with method, summary, reviewer, time and applicable evidence reference, identifying the exact criterion and requirement versions assessed.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-052"
+  },
+  {
+    "id": "FR-194",
+    "title": "Verification result correction",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given an erroneous PASS result, When an authorized reviewer corrects it to FAIL with a reason, Then the original PASS remains inspectable as superseded and the replacement FAIL is the current result."
+    ],
+    "statement": "The system shall allow authorized reviewers to correct an erroneous verification result through a reason-recorded replacement decision, preserving the original result and identifying the superseding result for its exact criterion and requirement versions.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-052"
+  },
+  {
+    "id": "FR-195",
+    "title": "Verification result revocation",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given a PASS counted as current evidence, When an authorized reviewer revokes it with a reason, Then the original result remains inspectable and current passing-evidence coverage excludes it."
+    ],
+    "statement": "The system shall allow authorized reviewers to revoke an erroneous verification result with a recorded reason, preserving its original contents and identifying the revoked result as ineligible for current passing-evidence coverage.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-052"
+  },
+  {
+    "id": "FR-053",
+    "title": "Separate implementation and acceptance display",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given all linked tasks are IMPLEMENTATION_COMPLETE but an AGREED criterion lacks a current PASS, When a member views the requirement, Then implementation is complete while acceptance remains outstanding.",
+      "Given generated test scenarios without recorded verification results, When a member views requirement acceptance, Then the generated scenarios contribute no PASS evidence and cannot alone establish acceptance."
+    ],
+    "statement": "The system shall show project members task implementation completion separately from requirement acceptance, deriving acceptance from current applicable PASS results for AGREED criteria under the project acceptance policy.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-053"
+  },
+  {
+    "id": "FR-054",
+    "title": "Separate coverage views",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given one requirement lacks tasks, another lacks AGREED criteria and a third lacks current PASS evidence, When coverage is inspected, Then separate measures identify each gap and expose their counted items."
+    ],
+    "statement": "The system shall show project members separate requirement-to-task, AGREED-criterion and current applicable PASS-evidence coverage, identifying counted items, missing task links, missing criteria and outstanding evidence within each measure.",
+    "metadata": "Actor: Project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-054"
+  },
+  {
+    "id": "FR-055",
+    "title": "Outstanding verification visibility",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given criteria with failed, inconclusive, missing and unreviewed evidence, When the verification backlog is inspected, Then each criterion and its action-requiring evidence condition are identified.",
+      "Given revoked, superseded and old-version PASS results, When current evidence and outstanding verification are inspected, Then those results are distinguished and excluded unless an eligible old-version PASS is explicitly carried forward."
+    ],
+    "statement": "The system shall show authorized reviewers and the PM criteria requiring verification action, distinguishing FAIL, INCONCLUSIVE, missing, unreviewed, revoked, superseded and version-inapplicable results and excluding revoked or superseded PASS results from current evidence.",
+    "metadata": "Actor: Authorized reviewer; PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-055"
+  },
+  {
+    "id": "FR-196",
+    "title": "Evidence applicability decision",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given a revised AGREED criterion and an existing PASS for an older version, When a reviewer confirms unchanged applicability with a reason, Then a separate carry-forward decision names both versions and preserves the original result."
+    ],
+    "statement": "The system shall allow authorized reviewers to decide whether existing evidence applies to a revised AGREED criterion and requirement version, recording a reason, source result and source-to-target version correspondence while preserving the original result.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-056"
+  },
+  {
+    "id": "FR-197",
+    "title": "Current passing-evidence eligibility",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given an older requirement version passed and its replacement is current, When acceptance is calculated without an explicit carry-forward, Then the old PASS contributes no current evidence for the replacement.",
+      "Given revoked or superseded PASS evidence, When a reviewer attempts to carry it forward, Then the request is rejected with its ineligible status and current acceptance evidence remains unchanged."
+    ],
+    "statement": "The system shall count a PASS as current acceptance evidence for project members only for its AGREED criterion and current requirement version, or an explicit authorized-reviewer carry-forward, excluding revoked and superseded results.",
+    "metadata": "Actor: Project member; Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-056"
+  },
+  {
+    "id": "FR-253",
+    "title": "Acceptance-policy definition [PROPOSED]",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given an open project, When the PM records its policy, Then the policy identifies the criterion set, self-review rule and version used by readiness review.",
+      "Given a policy attempting to waive incomplete mandatory work, When the PM saves it, Then it is rejected under D-ACCEPTANCE."
+    ],
+    "statement": "The system shall allow the PM to record a versioned project acceptance policy defining required criterion coverage and self-review permission within the mandatory closure conditions in D-ACCEPTANCE.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "[PROPOSED] All AGREED criteria of mandatory requirements need current passing evidence; self-review requires explicit reviewer permission; no waiver workflow is added."
+  },
+  {
+    "id": "FR-254",
+    "title": "Evidence-file attachment [PROPOSED]",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given a version-linked verification record, When its Authorized reviewer attaches a PDF file, Then the file is available against that record with its name and uploader."
+    ],
+    "statement": "The system shall allow an Authorized reviewer to attach a file in P-EVIDENCE-FORMATS to a version-linked verification record with the file name and uploader recorded.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Attaching a file does not itself record a passing result or execute the file."
+  },
+  {
+    "id": "FR-255",
+    "title": "Evidence-file viewing [PROPOSED]",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given an evidence file and a user allowed by V1, When the user opens that file revision, Then that revision is retrieved.",
+      "Given a user excluded by V1, When the user requests the same file by identifier, Then access is denied."
+    ],
+    "statement": "The system shall allow a user satisfying visibility rule V1 to retrieve the selected evidence-file revision from its verification record.",
+    "metadata": "Actor: PM; Authorized reviewer; permitted uploader  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Project membership is checked before uploader or reviewer visibility; an old upload does not confer access after membership removal."
+  },
+  {
+    "id": "FR-256",
+    "title": "Evidence-file replacement [PROPOSED]",
+    "group": "G. Acceptance evidence and requirement completion",
+    "criteria": [
+      "Given a passing verification record with file revision A, When an Authorized reviewer replaces A with B, Then A remains in history and B requires a new result before counting as current passing evidence."
+    ],
+    "statement": "The system shall allow an Authorized reviewer to replace an evidence file by creating an UNREVIEWED revision that preserves the original file and supersedes its current acceptance result.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "[PROPOSED] Replacement cannot change the file behind an existing passing result without renewed review."
+  },
+  {
+    "id": "FR-057",
+    "title": "Requirement change request creation",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a current project baseline, When the PM creates an addition, modification or removal request, Then the request retains its reason and comparison baseline, including the exact target version for modification or removal."
+    ],
+    "statement": "The system shall allow the PM to create a requirement addition, modification or removal request with a reason and identified target BASELINED version, using the current project baseline as the reference for additions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-057"
+  },
+  {
+    "id": "FR-058",
+    "title": "Proposed-versus-baselined comparison",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a proposed change to a BASELINED requirement, When the PM views its comparison and analyzes it, Then old and proposed values are distinguished and the current baseline remains unchanged."
+    ],
+    "statement": "The system shall show the PM differences between proposed requirement content and the referenced BASELINED versions, retaining the current baseline throughout analysis until authorized effects are successfully APPLIED.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-058"
+  },
+  {
+    "id": "FR-198",
+    "title": "Direct impact identification",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a changed requirement linked to two tasks, one criterion and its evidence, When impact is inspected, Then those direct review targets identify the changed version and their recorded links."
+    ],
+    "statement": "The system shall identify for the PM tasks, acceptance criteria and evidence directly linked to changed requirement versions as review targets, retaining the exact changed version and recorded relationship supporting each target.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-059"
+  },
+  {
+    "id": "FR-199",
+    "title": "Downstream impact identification",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a changed task with a dependent successor and unrelated work, When downstream impact is inspected, Then the reachable successor is a potential review target and unrelated work is not presented as linked impact."
+    ],
+    "statement": "The system shall show the PM downstream work and schedule review targets reachable from changed items through recorded task dependencies and traceability relationships, distinguishing potential effects from PM-confirmed changes.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-059"
+  },
+  {
+    "id": "FR-060",
+    "title": "Traceable impact explanations",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given an affected item reached through a suggested link, When its impact explanation is opened, Then the path is visible as unconfirmed and the item remains a review target rather than automatically confirmed reimplementation."
+    ],
+    "statement": "The system shall show the PM the recorded link or relationship path for each identified impact, distinguishing confirmed links from unconfirmed suggestions and review targets from task changes explicitly confirmed by the PM.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-060",
+    "rationale": "Connectivity indicates a review obligation or potential schedule effect; it does not by itself establish reimplementation work."
+  },
+  {
+    "id": "FR-061",
+    "title": "Confirmed scheduling change effects",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given proposed task removal, effort increase and rework, When the PM corrects the effort and confirms the effect set, Then the delivery preview uses those confirmed effects and excludes unconfirmed suggestions."
+    ],
+    "statement": "The system shall allow the PM to confirm or correct proposed task additions, modifications, removals, remaining-effort changes and linked rework, using only the confirmed effect set as change-preview scheduling input.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-061"
+  },
+  {
+    "id": "FR-062",
+    "title": "Selective applicability review after application",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a change affecting one of two independently evidenced requirements, When the authorized change is APPLIED, Then the affected evidence awaits applicability review while both original results and unrelated evidence applicability remain intact."
+    ],
+    "statement": "The system shall identify for authorized reviewers evidence affected by an APPLIED change as requiring applicability review for the new criterion or requirement version, preserving original results and leaving unrelated evidence applicability unchanged.",
+    "metadata": "Actor: Authorized reviewer  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-062"
+  },
+  {
+    "id": "FR-200",
+    "title": "Scheduling-relevant change delivery preview",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a confirmed increase in remaining effort affecting a milestone, When the PM reviews the change before authorization, Then the preview shows changed task dates, milestone and project completion, and preferred-target lateness."
+    ],
+    "statement": "The system shall show the PM calculated task, milestone and project delivery effects of confirmed changes to task scope, owners, effort, skills, readiness, dependencies, availability or commitments before requesting effect authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-063"
+  },
+  {
+    "id": "FR-201",
+    "title": "Non-scheduling change schedule-version guard",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given an authorized requirement wording correction with no confirmed task, allocation or date effects, When the change is APPLIED, Then the receipt references the existing ACTIVE schedule and no new schedule version exists."
+    ],
+    "statement": "The system shall apply an authorized change with no confirmed scheduling effects while retaining the existing schedule version, showing the PM that the change receipt references the unchanged ACTIVE schedule.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-063",
+    "rationale": "Retains original FR-063’s independently testable protection against unnecessary schedule versions; absence of scheduling effects does not block applying a valid non-scheduling change."
+  },
+  {
+    "id": "FR-202",
+    "title": "Change request authorization",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a reviewed change request, When the PM authorizes its exact effects, Then the decision is recorded as AUTHORIZED and the request is labelled APPLIED only after successful live application."
+    ],
+    "statement": "The system shall allow the PM to record an authorization decision for a reviewed change request and its specific effects, identifying the request as AUTHORIZED separately from successful live application recorded as APPLIED.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-064",
+    "rationale": "Authorization records consent; application is governed by the consequential-approval, stale-input and all-or-nothing requirements outside this range."
+  },
+  {
+    "id": "FR-203",
+    "title": "Change rejection",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a pending change proposing additional work and later dates, When the PM rejects it, Then the rejection decision is retained and the current requirement baseline, task scope and ACTIVE schedule remain unchanged."
+    ],
+    "statement": "The system shall allow the PM to reject a change request with a recorded decision, retaining the proposed effects and current scope and ACTIVE schedule without applying the rejected proposal.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-064"
+  },
+  {
+    "id": "FR-204",
+    "title": "Change deferral",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a pending change request, When the PM defers it, Then its deferred decision and proposed effects remain available for later review and the current scope and ACTIVE schedule remain unchanged."
+    ],
+    "statement": "The system shall allow the PM to defer a change request with a recorded decision, retaining the proposal for later review while preserving current scope and the ACTIVE schedule.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-064"
+  },
+  {
+    "id": "FR-260",
+    "title": "Deferred-change resumption [PROPOSED]",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a change request deferred against baseline 2 and a current planning baseline 3, When the PM resumes it, Then a DRAFT revision references baseline 3 and retains the earlier deferral history."
+    ],
+    "statement": "The system shall allow the PM to resume a DEFERRED change request as DRAFT against the current planning baseline while retaining the earlier deferral decision.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Resumption is not authorization or application; changed effects need fresh analysis and effect authorization."
+  },
+  {
+    "id": "FR-261",
+    "title": "Deferred-change withdrawal [PROPOSED]",
+    "group": "H. Requirement changes and impact control",
+    "criteria": [
+      "Given a DEFERRED change request, When the PM withdraws it with a reason, Then its outcome is WITHDRAWN and the live scope and ACTIVE schedule remain unchanged."
+    ],
+    "statement": "The system shall allow the PM to withdraw a DEFERRED change request with a recorded reason and a WITHDRAWN outcome.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Completes the deferred-request lifecycle without an automatic expiry or background application."
+  },
+  {
+    "id": "FR-065",
+    "title": "Isolated what-if inputs",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given confirmed availability and work facts, When the PM saves a scenario containing all four supported hypothetical changes, Then the scenario shows those changes and the live records retain their original values."
+    ],
+    "statement": "The system shall allow the PM to model developer absence, reduced availability, increased remaining effort or an assumed blocker-resolution date in an isolated scenario without changing recorded live project facts.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-065"
+  },
+  {
+    "id": "FR-205",
+    "title": "No-intervention reference [PROPOSED]",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given an ACTIVE plan with equal-start tasks and changed availability, When the PM requests recovery analysis, Then the reference retains each owner and orders their tasks by planned start followed by stable task identifier."
+    ],
+    "statement": "The system shall present the PM with a no-intervention reference retaining current ACTIVE owners and each owner’s unstarted-task order by ACTIVE planned start, with stable task ID breaking ties.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-066",
+    "rationale": "[PROPOSED] The tie-breaking and ordering rule makes the original relative-task-sequence obligation observable; no-intervention does not freely optimize task order."
+  },
+  {
+    "id": "FR-206",
+    "title": "No-intervention result",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a reference whose updated capacity supports legal dates, When analysis finishes, Then the PM sees the computed projection separately from the ACTIVE dates.",
+      "Given missing inputs or a PROVEN_INFEASIBLE or INCONCLUSIVE reference outcome, When the PM opens its result, Then the outcome is explicit and no unsupported completion date is presented."
+    ],
+    "statement": "The system shall show the PM legal projected dates for a validated feasible no-intervention reference, or its explicit INCOMPLETE_INPUT, INVALID_INPUT, PROVEN_INFEASIBLE or INCONCLUSIVE outcome without invented dates.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-066"
+  },
+  {
+    "id": "FR-207",
+    "title": "Generated recovery candidates [PROPOSED]",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given recovery analysis with more than five eligible alternatives, When results are presented under P-CANDIDATES=5, Then at most five alternatives appear including the no-intervention reference.",
+      "Given started tasks and mandatory scope, When recovery alternatives are generated, Then no alternative changes a started task’s owner or defers mandatory work."
+    ],
+    "statement": "The system shall present the PM with up to P-CANDIDATES recovery alternatives, including no intervention, using eligible unstarted-task reassignment, prerequisite-respecting optional-scope deferral or explicit delivery-date renegotiation.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-067",
+    "rationale": "[PROPOSED] P-CANDIDATES defaults to five total alternatives including the no-intervention reference; automatic recovery remains limited to the three stated action types."
+  },
+  {
+    "id": "FR-208",
+    "title": "PM-supplied recovery candidates [PROPOSED]",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a PM-supplied candidate with a started-task reassignment or mandatory deferral, When the PM submits it, Then the system identifies the prohibited action and excludes the candidate from application.",
+      "Given five alternatives already including no intervention, When the PM supplies another valid candidate, Then the PM must replace a non-reference alternative before comparison includes that candidate."
+    ],
+    "statement": "The system shall allow the PM to submit manual recovery candidates within P-CANDIDATES using eligible unstarted-task reassignment, prerequisite-respecting optional-scope deferral or explicit delivery-date renegotiation.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-067",
+    "rationale": "[PROPOSED] Manual candidates share the total candidate limit; the no-intervention reference remains included."
+  },
+  {
+    "id": "FR-068",
+    "title": "Whole-plan candidate assessment",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a proposed reassignment with two hours of declared handover effort, When its candidate is assessed, Then the result includes those hours and downstream effects while live scope, assignments and dates remain unchanged."
+    ],
+    "statement": "The system shall present the PM with an isolated whole-project assessment of each recovery candidate using the scheduling rules and validation checks, including declared context or handover effort.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-068"
+  },
+  {
+    "id": "FR-209",
+    "title": "Recovery trade-off comparison",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a candidate that postpones one task to accelerate another, When the PM opens comparison, Then both task effects, context effort, owner changes, start movements and original/latest commitment lateness are visible."
+    ],
+    "statement": "The system shall show the PM candidate completion, lateness against original and latest commitments, displaced work, other-task delays, context effort and plan disruption beside the no-intervention reference.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-069",
+    "rationale": "Displaced work is defined in the glossary as other tasks finishing later, not silently deferred work. Explicit scope deferrals are listed separately. Renegotiated commitments are not faster execution."
+  },
+  {
+    "id": "FR-210",
+    "title": "Comparable improvement assessment [PROPOSED]",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given equal scope and commitments, When a feasible candidate reduces weighted preferred lateness despite increasing duration, Then comparison ranks it above the reference under P-OBJECTIVE.",
+      "Given a candidate whose only benefit follows optional-scope deferral or a later deadline, When compared with no intervention, Then changed assumptions are disclosed without labelling the result faster execution."
+    ],
+    "statement": "The system shall label a feasible candidate as an objective improvement for the PM only when P-OBJECTIVE is strictly better than a feasible no-intervention reference under identical scope and commitments.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-069",
+    "rationale": "[PROPOSED] P-OBJECTIVE minimizes weighted preferred lateness, then project duration, then owner changes, then sum of absolute task-start movement from ACTIVE planned starts. Registered preferred commitments are counted once using low=1, normal=2, high=3. Changed-scope or changed-deadline alternatives remain separately disclosed, not same-basis improvements. An infeasible reference has no numeric completion gain; feasibility restoration is labelled separately by D-COMPARE."
+  },
+  {
+    "id": "FR-070",
+    "title": "Recovery rationale",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a candidate reassigning an unstarted task, When the PM inspects its rationale, Then the affected task, proposed developer, eligibility facts, declared handover effort and resulting task-date changes are traceable."
+    ],
+    "statement": "The system shall show the PM each candidate’s actions, assumptions, constraint checks, expected effects and trade-offs with references to the recorded project facts and calculations supporting those effects.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-070"
+  },
+  {
+    "id": "FR-071",
+    "title": "No supported recovery improvement",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given only feasible candidates with objectives equal to or worse than the reference, When comparison finishes, Then the PM sees that no checked candidate improves the reference.",
+      "Given either all checked candidates proven infeasible or an analysis lacking a conclusion, When the result is displayed, Then the PM sees the respective limitation rather than a successful recovery claim."
+    ],
+    "statement": "The system shall tell the PM whether no checked candidate improves the reference, no checked candidate is feasible or analysis is inconclusive, using the actual assessed results.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-071"
+  },
+  {
+    "id": "FR-211",
+    "title": "Recovery selection without application",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a reviewed candidate based on hypothetical absence, When the PM selects it, Then the selection is recorded while the ACTIVE schedule and the developer’s recorded availability remain unchanged."
+    ],
+    "statement": "The system shall allow the PM to select a reviewed recovery candidate, retain no intervention or reject the proposals while leaving live scope, assignments, dates and operational facts unchanged.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-072",
+    "crossReference": "FR-213, FR-214, FR-215, FR-076",
+    "rationale": "Selection expresses a preference, not effect authorization; consequential activation and stale-proposal guards govern later application."
+  },
+  {
+    "id": "FR-212",
+    "title": "Live-fact recovery reassessment",
+    "group": "I. What-if analysis and recovery",
+    "criteria": [
+      "Given a selected scenario assuming an unconfirmed blocker-resolution date, When activation is requested, Then assessment uses confirmed live blocker facts without promoting the assumption into a recorded fact.",
+      "Given reassessment changes proposed owners or dates, When the PM reviews the result, Then changed effects require renewed review and effect authorization before activation."
+    ],
+    "statement": "The system shall show the PM a reassessment of a selected hypothetical-input candidate against confirmed live facts before activation, identifying changed effects for renewed review and specific effect authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-072",
+    "crossReference": "FR-213, FR-214, FR-215, FR-076"
+  },
+  {
+    "id": "FR-213",
+    "title": "Specific effect authorization",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given reviewed dates and assignments, When a PM selects a proposal without confirming its exact effects, Then no scope, assignment or ACTIVE schedule changes occur.",
+      "Given specific reviewed scope effects, When the current PM explicitly authorizes them and application succeeds, Then the associated change progresses from AUTHORIZED to APPLIED."
+    ],
+    "statement": "The system shall require explicit effect authorization from the current PM for the exact reviewed effects before applying changed BASELINED scope, assignments, dates or an initial schedule.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-073",
+    "rationale": "BASELINED identifies requirement/task versions; ACTIVE identifies an effect-authorized schedule. Recovery selection alone is not effect authorization."
+  },
+  {
+    "id": "FR-214",
+    "title": "Feasible activation guard",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a VALID_FEASIBLE candidate without proven optimality, When its exact effects receive current PM effect authorization, Then it is eligible for activation.",
+      "Given an INCONCLUSIVE or PROVEN_INFEASIBLE result without a feasible candidate, When the PM requests activation, Then activation is rejected and the ACTIVE schedule remains unchanged."
+    ],
+    "statement": "The system shall reject PM activation of allocations or dates unless the selected candidate is VALID_FEASIBLE or PROVEN_OPTIMAL and passes the current planning-rule checks.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-073"
+  },
+  {
+    "id": "FR-215",
+    "title": "Non-scheduling decision eligibility",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a reviewed wording change has no confirmed allocation or date effects, When the PM authorizes it despite an inconclusive unrelated scheduling run, Then the decision is recorded for non-scheduling application."
+    ],
+    "statement": "The system shall allow the PM to record a decision or authorize a valid non-scheduling change without requiring a feasible scheduling candidate when no allocations or dates change.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-073",
+    "rationale": "Preserves the original non-scheduling exception; applying such a change retains the existing schedule version under the non-scheduling change guard."
+  },
+  {
+    "id": "FR-074",
+    "title": "Retained decision basis",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a decision followed by newer capacity records, When an authorized member opens its basis, Then the original input versions, assumptions, analysis outcome, validation findings and assessed candidates remain identifiable."
+    ],
+    "statement": "The system shall allow authorized project members to inspect each proposal’s input versions, assumptions, analysis outcome, validation findings and candidate results retained as the basis for its decision.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-074"
+  },
+  {
+    "id": "FR-216",
+    "title": "Exact effect preview",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a selected proposal modifying tasks and evidence applicability, When the PM opens confirmation, Then the affected items and their before/after values appear before the PM confirms any effects."
+    ],
+    "statement": "The system shall show the PM the selected proposal’s exact scope, task, assignment, date and evidence-applicability effects before requesting confirmation of the consequential decision.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-075"
+  },
+  {
+    "id": "FR-217",
+    "title": "Decision receipt",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a PM chooses no intervention and supplies a rationale, When that decision is recorded, Then its receipt identifies the PM, decision, rationale, decision time and unchanged-plan outcome."
+    ],
+    "statement": "The system shall provide the PM a retained receipt identifying the deciding PM, decision, rationale, time and application outcome, including a decision to retain no intervention.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-075"
+  },
+  {
+    "id": "FR-076",
+    "title": "Stale proposal rejection",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a candidate assessed against a capacity version subsequently replaced, When its application is requested, Then application is refused and the changed input and recomputation/review requirement are shown.",
+      "Given a PM’s effect-authorization permission is removed after review, When application is requested, Then application is refused without substituting different effects or changing live records."
+    ],
+    "statement": "The system shall refuse a PM’s application request when a referenced planning-input version changed or current effect-authorization permission was removed, identifying the changed basis and required recomputation or review.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-076",
+    "rationale": "Staleness concerns changed planning-input versions or removed current authorization, not the age or freshness of work updates."
+  },
+  {
+    "id": "FR-077",
+    "title": "Complete effect application",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given an AUTHORIZED proposal with related task, schedule and evidence-applicability effects, When application succeeds, Then all authorized effects and the decision record appear together with the change marked APPLIED.",
+      "Given application fails before completion, When the PM inspects live records, Then prior scope, task, plan, evidence-applicability values and decision history remain unchanged and a failure outcome is reported."
+    ],
+    "statement": "The system shall apply the PM-authorized scope, task, plan and evidence-applicability effects together with their decision record, or report failure with all prior live values unchanged.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-077"
+  },
+  {
+    "id": "FR-218",
+    "title": "Repeated application outcome",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a proposal already APPLIED, When the PM repeats the identical application request, Then the recorded outcome returns without duplicate task, schedule or decision effects."
+    ],
+    "statement": "The system shall return the recorded outcome to a current PM repeating an identical application request for an already applied proposal, leaving its recorded effects unchanged.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-078"
+  },
+  {
+    "id": "FR-219",
+    "title": "Competing application guard",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given two current PMs authorize the same proposal concurrently, When their applications finish, Then one applied outcome exists and no task, schedule or decision effect is duplicated."
+    ],
+    "statement": "The system shall record one applied outcome when current PMs submit competing application requests for the same proposal, preserving one set of task, schedule and decision effects.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-078"
+  },
+  {
+    "id": "FR-079",
+    "title": "Conflicting ordinary edits",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given another user saves a newer remaining-effort value, When a developer saves an edit based on the earlier record version, Then the conflict is shown and the newer value remains unchanged.",
+      "Given a capacity or requirement edit based on a non-current version, When its author refreshes or reconciles against the current record, Then only a newly confirmed current-version edit can be saved."
+    ],
+    "statement": "The system shall reject an authorized user’s saved edit when its source record version differs from the current version, identifying the conflict and requesting refresh or reconciliation.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-079"
+  },
+  {
+    "id": "FR-080",
+    "title": "Read-only decision history",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given a rejected proposal and an APPLIED proposal, When an authorized member inspects history, Then their alternatives, decisions, outcomes and linked versions are visible without controls for changing historical decisions."
+    ],
+    "statement": "The system shall allow authorized project members to inspect historical proposals, alternatives, authorizations, rejections, application results and linked before/after requirement, task and schedule versions as read-only history.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-080"
+  },
+  {
+    "id": "FR-259",
+    "title": "Administration change history [PROPOSED]",
+    "group": "J. Authorization, conflicting updates and decision history",
+    "criteria": [
+      "Given the PM changes a member's role, When the PM opens project history, Then an entry identifies the actor, time, member and previous/new roles."
+    ],
+    "statement": "The system shall retain an inspectable project history entry for the PM after each membership, role, reviewer-permission or project-setting change, recording actor, time, object and before/after values.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Gap analysis — req_changes.md §6",
+    "rationale": "Extends provenance to the setup changes that can affect authority and planning inputs; sensitive credential values are excluded."
+  },
+  {
+    "id": "FR-220",
+    "title": "Project overview",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given an authorized member selects a project, When the overview opens, Then its work, developers, statuses, linked requirements, blockers and PM decisions reflect only the selected project’s authorized records."
+    ],
+    "statement": "The system shall show authorized project members a selected-project overview of current work, responsible developers, implementation statuses, linked requirements, blockers and pending or recorded PM decisions.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-081"
+  },
+  {
+    "id": "FR-221",
+    "title": "Searchable task workspace [PROPOSED]",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given tasks with different developers, blockers and linked requirements, When a member combines a title search with developer and blocker filters, Then the list or board shows only matching authorized tasks."
+    ],
+    "statement": "The system shall allow authorized project members to search task titles or identifiers and filter a selected-project list or board by developer, status, requirement, blocker and PM-decision state.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-081",
+    "rationale": "[PROPOSED] These concrete search and filter dimensions refine the original searchable/filterable task-list or board behavior without requiring separate interfaces."
+  },
+  {
+    "id": "FR-222",
+    "title": "Recorded in-app notifications [PROPOSED]",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given an assignment, blocker, PM decision request, decision and completed or failed analysis, When notifications are retrieved, Then each recipient selected by D-NOTIFY sees that event.",
+      "Given a Developer without PM responsibility, When notifications are retrieved, Then no actionable PM decision request is assigned to that Developer."
+    ],
+    "statement": "The system shall retain in-app assignment, blocker, PM-decision-request, decision and analysis-outcome notifications for the project recipients defined by D-NOTIFY.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-082",
+    "rationale": "[PROPOSED] D-NOTIFY defines recipients by event; notification visibility never grants an otherwise unavailable project action."
+  },
+  {
+    "id": "FR-223",
+    "title": "Unread notification retrieval",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given users A and B have separate notifications, When A retrieves unread notifications, Then only A’s authorized unread events are returned."
+    ],
+    "statement": "The system shall allow authorized users to retrieve their unread in-app notifications without exposing another user’s private notification list.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-082"
+  },
+  {
+    "id": "FR-224",
+    "title": "Notification read marking",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given two users have notifications for the same decision, When one marks their event read, Then their unread count changes and the other user’s event remains unread."
+    ],
+    "statement": "The system shall allow an authorized user to mark their selected in-app notification read while preserving the read state of other users’ notifications.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-082"
+  },
+  {
+    "id": "FR-225",
+    "title": "Period-based factual summaries",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a selected reporting period with completed work, ongoing tasks, blockers and missing updates, When a member requests a summary, Then the output identifies the period and distinguishes recorded facts from missing information."
+    ],
+    "statement": "The system shall generate a project or standup summary for an authorized member’s selected reporting period using recorded completions, work in progress, blockers, upcoming commitments and explicitly identified missing updates.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-083"
+  },
+  {
+    "id": "FR-226",
+    "title": "Non-AI summary fallback",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given external AI wording is disabled or unavailable, When a member requests a summary for a selected period, Then a populated factual template shows recorded work, blockers, commitments and missing updates."
+    ],
+    "statement": "The system shall provide authorized project members a factual summary template populated from recorded project information when AI wording is disabled or unavailable for the selected reporting period.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-083"
+  },
+  {
+    "id": "FR-227",
+    "title": "Supported read-only questions",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given records supporting each of the five supported question types, When an authorized member asks each question with a reporting window, Then answers use permitted records and identify their sources."
+    ],
+    "statement": "The system shall answer authorized project members’ questions about project status, blocked work, developer workload, pending PM decisions or recorded plan-change reasons using authorized records and identifiable source references.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-084",
+    "rationale": "The supported question types are exhaustive; this feature does not perform arbitrary writes or infer unrecorded plan-change reasons."
+  },
+  {
+    "id": "FR-228",
+    "title": "Question clarification",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a supported workload question without a date window, When the member submits it, Then the system requests the window before returning a period-dependent answer."
+    ],
+    "statement": "The system shall ask an authorized member to clarify a question from the five listed question types when its project subject or required reporting window is missing or ambiguous.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-084"
+  },
+  {
+    "id": "FR-229",
+    "title": "Question limitation response",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a request to change an assignment or answer an unsupported question, When a member submits it, Then a limitation is shown without modifying records or inventing facts.",
+      "Given no recorded reason for a plan change, When a member asks why it changed, Then the answer states that no reason is recorded rather than inventing one."
+    ],
+    "statement": "The system shall return an explicit limitation to an authorized member when a question is outside the five listed types, requests a write action or lacks recorded facts needed for an answer.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-084"
+  },
+  {
+    "id": "FR-230",
+    "title": "CSV template guidance [PROPOSED]",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given the PM opens import guidance, When requirement columns are inspected, Then external_id, title, description and priority are listed with required-value rules.",
+      "Given the PM inspects task guidance, When columns and link rules are displayed, Then all task fields listed in the rationale and explicitly blank optional columns are documented."
+    ],
+    "statement": "The system shall show the PM documented requirement and task CSV templates identifying expected columns, required values, permitted explicit blanks and the representation of links between imported records.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-085",
+    "rationale": "[PROPOSED] Requirement columns: external_id,title,description,priority. Task columns: external_id,title,description,task_type,requirement_ids,estimated_hours,remaining_hours,required_skills,priority,mandatory,earliest_ready,milestone_id,parent_id,predecessor_ids. Identity/title/description/priority and task_type/mandatory are required; leaf effort and skill declarations are required. Group effort/skills stay blank and are aggregated. Remaining fields permit explicit blanks under D-FIELDS. Lists use semicolons. Links use existing:stable_id or import:external_id; parent endpoints must be groups, predecessor endpoints leaves, and milestone_id names an existing milestone."
+  },
+  {
+    "id": "FR-231",
+    "title": "CSV import preview and validation",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a file with negative remaining hours and an unresolved predecessor reference, When the PM previews import, Then both row-specific errors are identified and import confirmation remains unavailable until corrected."
+    ],
+    "statement": "The system shall show the PM a preview of CSV requirement and task-planning records with row-specific value and reference errors before offering confirmation of a valid import.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-085"
+  },
+  {
+    "id": "FR-232",
+    "title": "Confirmed complete CSV import",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a valid preview, When the PM confirms import, Then all accepted records appear as draft planning content without overwriting existing BASELINED versions.",
+      "Given any rejected row or rejected file, When import is refused, Then none of that file’s records are added and existing project records remain unchanged."
+    ],
+    "statement": "The system shall create draft requirement and task-planning records only after PM confirmation of a valid CSV import, leaving live records unchanged for rejected files and preserving BASELINED versions.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-085"
+  },
+  {
+    "id": "FR-233",
+    "title": "Baseline and plan export",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a user authorized for one project, When baseline and plan exports are requested, Then the output identifies that project and its versions and excludes records outside the user’s permission."
+    ],
+    "statement": "The system shall allow authorized project users to export requirement and task baselines and the ACTIVE plan within their current permissions, identifying the selected project and exported versions.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-086"
+  },
+  {
+    "id": "FR-234",
+    "title": "Project report export",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given revised commitments and recorded actual completions, When a user exports the selected project report, Then project/version identity, execution, acceptance, selected decisions and each commitment/projection/actual category are separately identified."
+    ],
+    "statement": "The system shall allow authorized project users to export a project report covering permitted execution records, acceptance information and selected decisions, distinguishing original commitments, latest commitments, projections and recorded actual outcomes.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-086"
+  },
+  {
+    "id": "FR-235",
+    "title": "Analysis request progress",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a completed analysis proving infeasibility, When a member opens its request, Then job state SUCCEEDED appears separately from analysis outcome PROVEN_INFEASIBLE.",
+      "Given a completed inconclusive analysis or a failed request, When inspected, Then the first shows SUCCEEDED with INCONCLUSIVE and the second shows FAILED with its actual error."
+    ],
+    "statement": "The system shall show authorized project members each analysis request’s QUEUED, RUNNING, SUCCEEDED, FAILED or CANCELLED job state separately from its actual analysis outcome or reported error.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-087",
+    "crossReference": "FR-175, FR-176",
+    "rationale": "Job execution states are independent of VALID_FEASIBLE, PROVEN_OPTIMAL, PROVEN_INFEASIBLE, INVALID_INPUT, INCOMPLETE_INPUT and INCONCLUSIVE analysis outcomes. A successfully produced result need not be a feasible plan."
+  },
+  {
+    "id": "FR-236",
+    "title": "Analysis cancellation",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a QUEUED or RUNNING analysis request, When the PM cancels it before completion, Then its displayed state becomes CANCELLED and live scope, assignments and schedule remain unchanged."
+    ],
+    "statement": "The system shall allow the PM to cancel a QUEUED or RUNNING analysis request, displaying the resulting CANCELLED state without authorizing changes to live project records.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-087",
+    "crossReference": "FR-175, FR-176"
+  },
+  {
+    "id": "FR-237",
+    "title": "Explicit failed-analysis retry",
+    "group": "K. Workspace, notifications, summaries and data exchange",
+    "criteria": [
+      "Given a FAILED request with a reported error, When the PM explicitly retries, Then the new attempt is distinguishable from the failed attempt and no live plan changes are authorized."
+    ],
+    "statement": "The system shall allow the PM to explicitly retry a FAILED analysis request as a distinguishable new attempt without treating the retry or any resulting candidate as effect authorization.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-087",
+    "crossReference": "FR-175, FR-176"
+  },
+  {
+    "id": "FR-088",
+    "title": "Completion-readiness gaps",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given a mandatory requirement without criteria and another with superseded passing evidence, When the PM checks readiness, Then both gaps appear and neither requirement is counted as accepted.",
+      "Given revoked evidence, a failed verification and an open mandatory blocker, When readiness is reviewed, Then each unresolved obligation is identified against its task, criterion or requirement."
+    ],
+    "statement": "The system shall show the PM outstanding mandatory implementation work, open mandatory blockers, missing or unreviewed criteria and absent, failed, inconclusive or non-current passing evidence before completion is declared.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-088",
+    "rationale": "Default acceptance has no waivers: mandatory scope is implementation-complete, its criteria are AGREED with current reviewed passing evidence, and no mandatory blockers remain. Evidence marked stale means no longer applicable/current, not merely old by elapsed time."
+  },
+  {
+    "id": "FR-238",
+    "title": "Qualified project closure",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given mandatory work is complete, its AGREED criteria have current reviewed passing evidence and mandatory blockers are resolved, When the PM requests closure, Then the project becomes CLOSED."
+    ],
+    "statement": "The system shall allow the PM to close a project only when mandatory scope is implementation-complete and accepted under the defined acceptance policy with no open mandatory blockers.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-089",
+    "rationale": "The conservative default has no waiver workflow; a separately defined PM acceptance policy governs acceptance without treating missing criteria as automatic acceptance."
+  },
+  {
+    "id": "FR-239",
+    "title": "Blocked closure explanation",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given mandatory work lacks current passing evidence and has an open blocker, When the PM requests closure, Then both gaps are shown and the project remains OPEN."
+    ],
+    "statement": "The system shall refuse the PM’s closure request when mandatory implementation, criterion agreement, current passing evidence or mandatory blocker obligations remain unmet, displaying the specific gaps while leaving the project open.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-089"
+  },
+  {
+    "id": "FR-240",
+    "title": "Closed-project history",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given a CLOSED project and a currently authorized member, When its history is opened, Then retained reports, requirement versions, evidence and decisions remain available for authorized viewing."
+    ],
+    "statement": "The system shall allow authorized project members to view retained reports, requirements, evidence and decision history for a CLOSED project within their current project permissions.",
+    "metadata": "Actor: Authorized project member  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-090"
+  },
+  {
+    "id": "FR-241",
+    "title": "Closed-project work guard",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given a CLOSED project, When a member attempts to create a task or change a work record, Then the edit is refused and existing records remain unchanged with a reopening prerequisite shown."
+    ],
+    "statement": "The system shall refuse authorized users’ ordinary work edits in a CLOSED project and identify explicit PM reopening as the prerequisite for entering new or revised work.",
+    "metadata": "Actor: Authorized project user  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-090"
+  },
+  {
+    "id": "FR-242",
+    "title": "Reasoned project reopening",
+    "group": "L. Readiness and project closure",
+    "criteria": [
+      "Given a CLOSED project, When the current PM explicitly requests reopening with a reason, Then the project becomes OPEN and the reason is retained.",
+      "Given a CLOSED project and no explicit reasoned PM reopening, When later information arrives or an ordinary work edit is attempted, Then the project remains CLOSED."
+    ],
+    "statement": "The system shall allow the current PM to explicitly reopen a CLOSED project after supplying a recorded reason, restoring permitted work entry without automatically reopening because later information is received.",
+    "metadata": "Actor: PM  |  Priority: Must  |  Verification: Test",
+    "source": "Original FR-090"
+  }
+]

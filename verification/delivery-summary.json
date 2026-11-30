@@ -1,0 +1,11 @@
+{
+  "original_files_verified": 32,
+  "source_requirements": 200,
+  "mapped_requirements": 200,
+  "scope_counts": {
+    "browser-preview": 175,
+    "external-service-dependent": 13,
+    "partial-model": 12
+  },
+  "meaning": "Mapping, not acceptance pass. Browser-preview rows still need authoritative backend integration."
+}

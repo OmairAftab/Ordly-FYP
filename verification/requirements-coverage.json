@@ -1,0 +1,1802 @@
+[
+  {
+    "id": "FR-001",
+    "title": "Account activation [PROPOSED]",
+    "source": "Original FR-001",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-091",
+    "title": "Sign-in",
+    "source": "Original FR-002",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-092",
+    "title": "Sign-out",
+    "source": "Original FR-002",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-093",
+    "title": "Failed sign-in",
+    "source": "Original FR-002",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-094",
+    "title": "Password change",
+    "source": "Original FR-003",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-095",
+    "title": "Assisted account recovery",
+    "source": "Original FR-003",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-096",
+    "title": "Recovery sign-in requirement",
+    "source": "Original FR-003",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-097",
+    "title": "Project access rejection",
+    "source": "Original FR-004",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-098",
+    "title": "Responsibility-based action rejection",
+    "source": "Original FR-004",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-099",
+    "title": "Role-based visibility [PROPOSED]",
+    "source": "Original FR-004",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-100",
+    "title": "Project creation",
+    "source": "Original FR-005",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-101",
+    "title": "Project settings maintenance",
+    "source": "Original FR-005",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-102",
+    "title": "Member invitation",
+    "source": "Original FR-006",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-103",
+    "title": "Member addition",
+    "source": "Original FR-006",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-104",
+    "title": "Project-role changes",
+    "source": "Original FR-006",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-105",
+    "title": "Membership removal",
+    "source": "Original FR-006",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-106",
+    "title": "Reviewer permission grant",
+    "source": "Original FR-007",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-107",
+    "title": "Reviewer permission withdrawal",
+    "source": "Original FR-007",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-108",
+    "title": "Authorized project list",
+    "source": "Original FR-008",
+    "route": "/overview",
+    "component": "src/v2/App.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-109",
+    "title": "Project context selection",
+    "source": "Original FR-008",
+    "route": "/overview",
+    "component": "src/v2/App.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-110",
+    "title": "Delivery commitment definition",
+    "source": "Original FR-009",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-111",
+    "title": "Commitment history",
+    "source": "Original FR-009",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-112",
+    "title": "External AI-use setting",
+    "source": "Original FR-010",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-113",
+    "title": "External AI disclosure",
+    "source": "Original FR-010",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-114",
+    "title": "AI-disabled manual operation",
+    "source": "Original FR-010",
+    "route": "/settings",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-243",
+    "title": "First-account provisioning [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-244",
+    "title": "Invitation expiry [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-245",
+    "title": "Invitation replacement [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-246",
+    "title": "Invitation revocation [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-247",
+    "title": "Account deactivation [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-248",
+    "title": "Final-PM deactivation guard [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-249",
+    "title": "Member-removal work guard [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-250",
+    "title": "Reviewer permission after removal [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-115",
+    "title": "Skill label creation",
+    "source": "Original FR-011",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-116",
+    "title": "Skill label revision",
+    "source": "Original FR-011",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-117",
+    "title": "Developer skill submission",
+    "source": "Original FR-012",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-118",
+    "title": "Skill confirmation and correction",
+    "source": "Original FR-012",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-119",
+    "title": "Working-capacity submissions [PROPOSED]",
+    "source": "Original FR-013",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-120",
+    "title": "Capacity calendar and units [PROPOSED]",
+    "source": "Original FR-013",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-121",
+    "title": "Capacity increment rejection [PROPOSED]",
+    "source": "Original FR-013",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-122",
+    "title": "Availability exception submission [PROPOSED]",
+    "source": "Original FR-014",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-123",
+    "title": "Availability exception confirmation",
+    "source": "Original FR-014",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-124",
+    "title": "External capacity reservations",
+    "source": "Original FR-015",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-125",
+    "title": "Usable capacity calculation",
+    "source": "Original FR-015",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-126",
+    "title": "Planning-input review",
+    "source": "Original FR-016",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-127",
+    "title": "Invalid planning-input rejection",
+    "source": "Original FR-016",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-251",
+    "title": "Removed-member planning records [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-262",
+    "title": "Deactivated-account planning effect [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/team",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-128",
+    "title": "Manual requirement creation",
+    "source": "Original FR-017",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-129",
+    "title": "Draft requirement editing",
+    "source": "Original FR-017",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-130",
+    "title": "Requirement version retention",
+    "source": "Original FR-018",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-131",
+    "title": "Requirement revision distinction",
+    "source": "Original FR-018",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-132",
+    "title": "Clarification questions and answers",
+    "source": "Original FR-019",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-133",
+    "title": "Explicit planning assumptions",
+    "source": "Original FR-019",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-134",
+    "title": "AI clarification suggestions",
+    "source": "Original FR-020",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-135",
+    "title": "AI planning suggestions",
+    "source": "Original FR-020",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-136",
+    "title": "Exact duplicate warnings [PROPOSED]",
+    "source": "Original FR-021",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-137",
+    "title": "Explicit ambiguity warnings [PROPOSED]",
+    "source": "Original FR-021",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-138",
+    "title": "Unimplemented requirement warnings",
+    "source": "Original FR-021",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-139",
+    "title": "Warning-only content handling",
+    "source": "Original FR-021",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-140",
+    "title": "Suggestion inspection",
+    "source": "Original FR-022",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-141",
+    "title": "Suggestion correction",
+    "source": "Original FR-022",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-142",
+    "title": "Suggestion draft acceptance",
+    "source": "Original FR-022",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-143",
+    "title": "Suggestion rejection",
+    "source": "Original FR-022",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-144",
+    "title": "Manual planning continuation",
+    "source": "Original FR-023",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-145",
+    "title": "Generated-draft repair limit [PROPOSED]",
+    "source": "Original FR-023",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-146",
+    "title": "Generation failure reporting",
+    "source": "Original FR-023",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-147",
+    "title": "Criterion drafting",
+    "source": "Original FR-024",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-148",
+    "title": "Criterion revision",
+    "source": "Original FR-024",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-149",
+    "title": "Traceability link drafting",
+    "source": "Original FR-025",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-150",
+    "title": "Traceability link confirmation",
+    "source": "Original FR-025",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-151",
+    "title": "Planning baseline authorization",
+    "source": "Original FR-026",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-152",
+    "title": "Baseline assumption retention",
+    "source": "Original FR-026",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-153",
+    "title": "Separate criterion agreement",
+    "source": "Original FR-026",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-257",
+    "title": "AI generation provenance [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/requirements",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-258",
+    "title": "Visible AI-origin label [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/account",
+    "component": "src/v2/features/administration.tsx",
+    "scope": "external-service-dependent",
+    "note": "Persona/permission or provider-unavailable surface only. Real authentication, credential handling, public activation or external generation is not connected."
+  },
+  {
+    "id": "FR-154",
+    "title": "Draft task creation",
+    "source": "Original FR-027",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-155",
+    "title": "Draft task editing",
+    "source": "Original FR-027",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-156",
+    "title": "Task hierarchy organization",
+    "source": "Original FR-028",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-157",
+    "title": "Executable leaf scheduling",
+    "source": "Original FR-028",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-158",
+    "title": "Nonduplicated group totals",
+    "source": "Original FR-028",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-029",
+    "title": "Finish-to-start dependencies",
+    "source": "Original FR-029",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-159",
+    "title": "Invalid task-reference rejection",
+    "source": "Original FR-030",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-160",
+    "title": "Invalid dependency-endpoint rejection",
+    "source": "Original FR-030",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-161",
+    "title": "Cycle rejection",
+    "source": "Original FR-030",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-162",
+    "title": "Required task-field validation",
+    "source": "Original FR-030",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-031",
+    "title": "Task relationship inspection",
+    "source": "Original FR-031",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-163",
+    "title": "Task specification states",
+    "source": "Original FR-032",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-164",
+    "title": "Controlled consequential task edits",
+    "source": "Original FR-032",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-165",
+    "title": "Actual work preservation",
+    "source": "Original FR-033",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-166",
+    "title": "Started-task reassignment rejection",
+    "source": "Original FR-033",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-167",
+    "title": "Linked completed-scope rework",
+    "source": "Original FR-033",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-168",
+    "title": "Unstarted draft removal [PROPOSED]",
+    "source": "Original FR-034",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-169",
+    "title": "Baselined task withdrawal proposal",
+    "source": "Original FR-034",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-252",
+    "title": "Manual initial assignment or reassignment [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-170",
+    "title": "Schedule proposal request",
+    "source": "Original FR-035",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-171",
+    "title": "Incomplete scheduling inputs",
+    "source": "Original FR-035",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-036",
+    "title": "Constraint-respecting task allocation",
+    "source": "Original FR-036",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-172",
+    "title": "Historical completion preservation during scheduling",
+    "source": "Original FR-037",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-173",
+    "title": "Started-task owner preservation",
+    "source": "Original FR-037",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-174",
+    "title": "Unresolved-blocker scheduling guard",
+    "source": "Original FR-037",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-038",
+    "title": "Schedule proposal contents [PROPOSED]",
+    "source": "Original FR-038",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-039",
+    "title": "Candidate validation guard",
+    "source": "Original FR-039",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-175",
+    "title": "Analysis outcome classification",
+    "source": "Original FR-040",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-176",
+    "title": "Analysis stop-condition classification [PROPOSED]",
+    "source": "Original FR-040",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-041",
+    "title": "Evidence-based feasibility explanation",
+    "source": "Original FR-041",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-177",
+    "title": "Schedule timeline inspection",
+    "source": "Original FR-042",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-178",
+    "title": "Developer workload inspection",
+    "source": "Original FR-042",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-179",
+    "title": "Schedule history inspection",
+    "source": "Original FR-043",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-180",
+    "title": "Active schedule preservation",
+    "source": "Original FR-043",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-181",
+    "title": "Own-task implementation updates [PROPOSED]",
+    "source": "Original FR-044",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-182",
+    "title": "Implementation-transition rejection [PROPOSED]",
+    "source": "Original FR-044",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-183",
+    "title": "Individual work recording [PROPOSED]",
+    "source": "Original FR-045",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-184",
+    "title": "Independent remaining-effort estimates",
+    "source": "Original FR-045",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-185",
+    "title": "Blocker reporting",
+    "source": "Original FR-046",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-186",
+    "title": "Blocker resolution",
+    "source": "Original FR-046",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-187",
+    "title": "Blocker readiness qualification",
+    "source": "Original FR-046",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-047",
+    "title": "Delivery monitoring warnings",
+    "source": "Original FR-047",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-048",
+    "title": "Bottleneck warning explanations",
+    "source": "Original FR-048",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-188",
+    "title": "Update provenance visibility",
+    "source": "Original FR-049",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-189",
+    "title": "Missing and stale update identification [PROPOSED]",
+    "source": "Original FR-049",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-190",
+    "title": "Missing monitoring inputs",
+    "source": "Original FR-049",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-191",
+    "title": "Reasoned execution corrections [PROPOSED]",
+    "source": "Original FR-050",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-192",
+    "title": "Actual-work history preservation after correction",
+    "source": "Original FR-050",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-051",
+    "title": "Acceptance-criterion review [PROPOSED]",
+    "source": "Original FR-051",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-193",
+    "title": "Version-specific verification results",
+    "source": "Original FR-052",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-194",
+    "title": "Verification result correction",
+    "source": "Original FR-052",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-195",
+    "title": "Verification result revocation",
+    "source": "Original FR-052",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-053",
+    "title": "Separate implementation and acceptance display",
+    "source": "Original FR-053",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-054",
+    "title": "Separate coverage views",
+    "source": "Original FR-054",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-055",
+    "title": "Outstanding verification visibility",
+    "source": "Original FR-055",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-196",
+    "title": "Evidence applicability decision",
+    "source": "Original FR-056",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-197",
+    "title": "Current passing-evidence eligibility",
+    "source": "Original FR-056",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-253",
+    "title": "Acceptance-policy definition [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-254",
+    "title": "Evidence-file attachment [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-255",
+    "title": "Evidence-file viewing [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-256",
+    "title": "Evidence-file replacement [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/acceptance",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-057",
+    "title": "Requirement change request creation",
+    "source": "Original FR-057",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-058",
+    "title": "Proposed-versus-baselined comparison",
+    "source": "Original FR-058",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-198",
+    "title": "Direct impact identification",
+    "source": "Original FR-059",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-199",
+    "title": "Downstream impact identification",
+    "source": "Original FR-059",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-060",
+    "title": "Traceable impact explanations",
+    "source": "Original FR-060",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-061",
+    "title": "Confirmed scheduling change effects",
+    "source": "Original FR-061",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-062",
+    "title": "Selective applicability review after application",
+    "source": "Original FR-062",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-200",
+    "title": "Scheduling-relevant change delivery preview",
+    "source": "Original FR-063",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-201",
+    "title": "Non-scheduling change schedule-version guard",
+    "source": "Original FR-063",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-202",
+    "title": "Change request authorization",
+    "source": "Original FR-064",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-203",
+    "title": "Change rejection",
+    "source": "Original FR-064",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-204",
+    "title": "Change deferral",
+    "source": "Original FR-064",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-260",
+    "title": "Deferred-change resumption [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-261",
+    "title": "Deferred-change withdrawal [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/changes",
+    "component": "src/v2/features/scope.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-065",
+    "title": "Isolated what-if inputs",
+    "source": "Original FR-065",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-205",
+    "title": "No-intervention reference [PROPOSED]",
+    "source": "Original FR-066",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-206",
+    "title": "No-intervention result",
+    "source": "Original FR-066",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-207",
+    "title": "Generated recovery candidates [PROPOSED]",
+    "source": "Original FR-067",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-208",
+    "title": "PM-supplied recovery candidates [PROPOSED]",
+    "source": "Original FR-067",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-068",
+    "title": "Whole-plan candidate assessment",
+    "source": "Original FR-068",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-209",
+    "title": "Recovery trade-off comparison",
+    "source": "Original FR-069",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-210",
+    "title": "Comparable improvement assessment [PROPOSED]",
+    "source": "Original FR-069",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-070",
+    "title": "Recovery rationale",
+    "source": "Original FR-070",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-071",
+    "title": "No supported recovery improvement",
+    "source": "Original FR-071",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-211",
+    "title": "Recovery selection without application",
+    "source": "Original FR-072",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-212",
+    "title": "Live-fact recovery reassessment",
+    "source": "Original FR-072",
+    "route": "/recovery",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-213",
+    "title": "Specific effect authorization",
+    "source": "Original FR-073",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-214",
+    "title": "Feasible activation guard",
+    "source": "Original FR-073",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-215",
+    "title": "Non-scheduling decision eligibility",
+    "source": "Original FR-073",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-074",
+    "title": "Retained decision basis",
+    "source": "Original FR-074",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-216",
+    "title": "Exact effect preview",
+    "source": "Original FR-075",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-217",
+    "title": "Decision receipt",
+    "source": "Original FR-075",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-076",
+    "title": "Stale proposal rejection",
+    "source": "Original FR-076",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-077",
+    "title": "Complete effect application",
+    "source": "Original FR-077",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-218",
+    "title": "Repeated application outcome",
+    "source": "Original FR-078",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-219",
+    "title": "Competing application guard",
+    "source": "Original FR-078",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-079",
+    "title": "Conflicting ordinary edits",
+    "source": "Original FR-079",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-080",
+    "title": "Read-only decision history",
+    "source": "Original FR-080",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "partial-model",
+    "note": "Current local model does not fully represent dated capacity/reservation policies or independent historical criterion/task/link objects; see README limitations."
+  },
+  {
+    "id": "FR-259",
+    "title": "Administration change history [PROPOSED]",
+    "source": "Gap analysis — req_changes.md §6",
+    "route": "/decisions",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-220",
+    "title": "Project overview",
+    "source": "Original FR-081",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-221",
+    "title": "Searchable task workspace [PROPOSED]",
+    "source": "Original FR-081",
+    "route": "/work",
+    "component": "src/v2/features/work.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-222",
+    "title": "Recorded in-app notifications [PROPOSED]",
+    "source": "Original FR-082",
+    "route": "/overview#notifications",
+    "component": "src/v2/App.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-223",
+    "title": "Unread notification retrieval",
+    "source": "Original FR-082",
+    "route": "/overview#notifications",
+    "component": "src/v2/App.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-224",
+    "title": "Notification read marking",
+    "source": "Original FR-082",
+    "route": "/overview#notifications",
+    "component": "src/v2/App.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-225",
+    "title": "Period-based factual summaries",
+    "source": "Original FR-083",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-226",
+    "title": "Non-AI summary fallback",
+    "source": "Original FR-083",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-227",
+    "title": "Supported read-only questions",
+    "source": "Original FR-084",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-228",
+    "title": "Question clarification",
+    "source": "Original FR-084",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-229",
+    "title": "Question limitation response",
+    "source": "Original FR-084",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-230",
+    "title": "CSV template guidance [PROPOSED]",
+    "source": "Original FR-085",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-231",
+    "title": "CSV import preview and validation",
+    "source": "Original FR-085",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-232",
+    "title": "Confirmed complete CSV import",
+    "source": "Original FR-085",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-233",
+    "title": "Baseline and plan export",
+    "source": "Original FR-086",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-234",
+    "title": "Project report export",
+    "source": "Original FR-086",
+    "route": "/reports",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-235",
+    "title": "Analysis request progress",
+    "source": "Original FR-087",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-236",
+    "title": "Analysis cancellation",
+    "source": "Original FR-087",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-237",
+    "title": "Explicit failed-analysis retry",
+    "source": "Original FR-087",
+    "route": "/schedule",
+    "component": "src/v2/features/planning.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-088",
+    "title": "Completion-readiness gaps",
+    "source": "Original FR-088",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-238",
+    "title": "Qualified project closure",
+    "source": "Original FR-089",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-239",
+    "title": "Blocked closure explanation",
+    "source": "Original FR-089",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-240",
+    "title": "Closed-project history",
+    "source": "Original FR-090",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-241",
+    "title": "Closed-project work guard",
+    "source": "Original FR-090",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  },
+  {
+    "id": "FR-242",
+    "title": "Reasoned project reopening",
+    "source": "Original FR-090",
+    "route": "/readiness",
+    "component": "src/v2/features/insights.tsx",
+    "scope": "browser-preview",
+    "note": "Interactive local UI/state path; not production acceptance evidence."
+  }
+]

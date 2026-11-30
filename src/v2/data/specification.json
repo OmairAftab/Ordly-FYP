@@ -1,0 +1,320 @@
+{
+  "tables": [
+    [
+      ["Term", "Meaning"],
+      [
+        "Planning baseline",
+        "A PM-authorized, versioned set of requirement versions, task specifications, criteria references and confirmed planning inputs. BASELINED scope is distinct from an ACTIVE schedule."
+      ],
+      [
+        "Commitment",
+        "A registered task/milestone target with date, LOW/NORMAL/HIGH priority and HARD or PREFERRED type. Original and latest authorized dates remain distinguishable."
+      ],
+      [
+        "Hard constraint",
+        "A condition every activatable candidate must satisfy; a violated hard date is not traded for a better objective score."
+      ],
+      [
+        "Preferred target",
+        "A date against which positive lateness is measured; lateness is permitted and disclosed rather than treated as a hard-rule violation."
+      ],
+      [
+        "Projection",
+        "Calculated future dates from named facts/assumptions; not an execution fact or an authorization to replace the ACTIVE schedule."
+      ],
+      [
+        "Usable capacity",
+        "Confirmed person-hours available per Developer/date for this project after outside reservations and leave; reservations greater than declared capacity are invalid input."
+      ],
+      [
+        "No-intervention reference",
+        "Projection retaining current task owners and each owner's unstarted-task order, sorted by ACTIVE planned start then stable task ID; disrupted inputs may make this infeasible or incomplete."
+      ],
+      [
+        "Context/handover effort",
+        "PM-declared extra person-hours for an eligible unstarted-task owner change; part of candidate effort, not a permission to hand over started work."
+      ],
+      [
+        "Displaced work",
+        "Other tasks finishing later under a candidate than in the no-intervention reference. Report their count and sum of positive finish-date delay; unavailable reference dates produce NOT_COMPARABLE, not zero."
+      ],
+      [
+        "Plan disruption",
+        "Owner-change count and total absolute start-date movement from the ACTIVE schedule; report changed-start count and extra context effort separately."
+      ],
+      [
+        "Stale proposal",
+        "A proposal whose named planning input versions differ from current versions, or whose authorizing PM no longer has permission. Elapsed time alone does not establish this condition."
+      ],
+      [
+        "Freshness",
+        "Age/source of work facts, with P-FRESHNESS used only for IN_PROGRESS task updates. Missing input means no required value; old input means an existing value crosses that threshold."
+      ],
+      [
+        "Evidence applicability",
+        "A result refers to the exact requirement/criterion version or has an explicit reviewer carry-forward decision; a pass on another version is not automatically current."
+      ],
+      [
+        "Current passing evidence",
+        "A PASS for an AGREED criterion, applicable to the current requirement version, not revoked/superseded/stale. File attachment or implementation completion alone is insufficient."
+      ],
+      [
+        "Baseline authorization",
+        "PM decision to include reviewed planning content in a baseline. ACCEPTED_DRAFT content is still editable and not yet BASELINED."
+      ],
+      [
+        "Criterion agreement",
+        "Authorized reviewer decision marking a criterion AGREED. PM baseline authorization does not grant this decision or reviewer permission."
+      ],
+      [
+        "Effect authorization",
+        "PM consent to the exact displayed version-linked scope/assignment/date effects. Successful application, not consent alone, makes those effects live."
+      ],
+      [
+        "Mandatory / optional",
+        "Each BASELINED requirement defaults to MANDATORY. The PM may explicitly declare optional scope through baseline/effect authorization. Mandatory work cannot be silently deferred; optional deferral must respect mandatory dependents and prerequisite closure."
+      ],
+      [
+        "Implementation / blocker",
+        "Implementation is NOT_STARTED, IN_PROGRESS or IMPLEMENTATION_COMPLETE. An OPEN/RESOLVED blocker is a separate attribute and does not erase actual starts or completions."
+      ],
+      [
+        "VALID_FEASIBLE",
+        "A complete candidate passes the stated planning rules; better candidates may exist."
+      ],
+      [
+        "PROVEN_OPTIMAL",
+        "A validated feasible candidate has established best values for every level of P-OBJECTIVE within the declared inputs and allowed actions; a merely best-found result is VALID_FEASIBLE."
+      ],
+      [
+        "PROVEN_INFEASIBLE",
+        "Analysis establishes no feasible candidate within the declared inputs and allowed actions; exhaustion of a time limit alone is not this result."
+      ],
+      [
+        "INVALID_INPUT / INCOMPLETE_INPUT",
+        "INVALID_INPUT identifies contradictory/out-of-domain fields; INCOMPLETE_INPUT identifies missing required facts such as an unknown blocker-ready date. Both identify affected records."
+      ],
+      [
+        "INCONCLUSIVE",
+        "Analysis ends without a validated feasible candidate or an infeasibility proof; no delivery dates or success claims are manufactured."
+      ],
+      [
+        "Job status",
+        "QUEUED, RUNNING, SUCCEEDED, FAILED or CANCELLED describes execution of a request, not its feasibility outcome. SUCCEEDED can contain PROVEN_INFEASIBLE or INCONCLUSIVE."
+      ],
+      [
+        "Authorized member / reviewer",
+        "An active project member permitted by V1; an Authorized reviewer additionally holds explicit project review permission. The Account operator has no project approval rights by virtue of that role."
+      ],
+      [
+        "Eligible Developer",
+        "An active project Developer with confirmed skills containing every declared required task skill; candidate dates also need usable capacity. A removed/deactivated account supplies no future capacity."
+      ],
+      [
+        "Planning cutoff / ready date",
+        "The project-local analysis date from which outstanding work is placed, recorded with the inputs; earliest-ready date is a lower bound on task start. Unknown blocker readiness is not silently replaced with the cutoff."
+      ],
+      [
+        "Input version / scope of freshness",
+        "Version of a named requirement/task/input record, work fact, skill/calendar/reservation, commitment or policy used by analysis. A changed referenced version invalidates old consent; old age alone only raises the defined freshness warning."
+      ],
+      [
+        "Business priority / MoSCoW",
+        "LOW/NORMAL/HIGH business priority sets P-OBJECTIVE weights for registered commitments. Must/Should/Could/Won’t classifies catalogue scope; it does not set those weights."
+      ]
+    ],
+    [
+      ["Object", "States and transitions", "Authority / distinction"],
+      [
+        "AI-origin draft",
+        "SUGGESTED → ACCEPTED_DRAFT or REJECTED by PM; ACCEPTED_DRAFT → BASELINED only through baseline authorization.",
+        "Editing/accepting a suggestion does not make it live scope or agree a criterion; AI-origin label remains visible."
+      ],
+      [
+        "Requirement version",
+        "DRAFT → BASELINED through PM baseline authorization; BASELINED → SUPERSEDED/WITHDRAWN only through authorized scope application.",
+        "A proposed revision remains DRAFT while the prior BASELINED version is current."
+      ],
+      [
+        "Task specification",
+        "DRAFT → BASELINED with its planning baseline; BASELINED → SUPERSEDED/WITHDRAWN through effect authorization and successful application.",
+        "Text/scope lifecycle is separate from implementation state; started owner and completion history are protected."
+      ],
+      [
+        "Criterion",
+        "DRAFT → AGREED, CHANGES_REQUESTED or REJECTED by Authorized reviewer; corrected text is a new DRAFT revision; replaced text becomes SUPERSEDED.",
+        "An agreement decision references criterion text/version; baseline authorization alone is not criterion agreement."
+      ],
+      [
+        "Evidence/result",
+        "UNREVIEWED → PASS/FAIL/INCONCLUSIVE by Authorized reviewer; correction/replacement may SUPERSEDE a result; reviewer may REVOKE it; affected changes require applicability review.",
+        "Only current passing evidence counts; original files, decisions and outcomes remain in history."
+      ],
+      [
+        "Schedule",
+        "CANDIDATE → ACTIVE only after valid feasible checks, PM effect authorization and successful application; previous ACTIVE → SUPERSEDED. Rejected candidates remain history.",
+        "Candidate selection is not effect authorization; feasibility outcome and job execution status are separate attributes."
+      ],
+      [
+        "Change request",
+        "DRAFT → ANALYZED; ANALYZED → AUTHORIZED, REJECTED or DEFERRED; AUTHORIZED → APPLIED on successful application; DEFERRED → DRAFT or WITHDRAWN by PM.",
+        "Analysis against older inputs must be refreshed. Failed application records failure with no partial live effects; changed effects need new consent."
+      ],
+      [
+        "Project",
+        "OPEN → CLOSED after readiness passes and PM closure; CLOSED → OPEN only on PM reopening with a reason.",
+        "Closed records are viewable under V1; routine work edits require reopening."
+      ],
+      [
+        "Analysis job / outcome",
+        "Job: QUEUED → RUNNING → SUCCEEDED/FAILED/CANCELLED; QUEUED may also become CANCELLED. Retry creates a linked new request.",
+        "A SUCCEEDED job reports one of the glossary analysis outcomes; job completion alone never implies a feasible plan."
+      ]
+    ],
+    [
+      ["Parameter", "Default", "Observable interpretation"],
+      [
+        "P-AI-REPAIRS",
+        "[PROPOSED] 2 correction attempts after the initial generation (3 generation calls total).",
+        "On exhaustion, report the unresolved errors and preserve manual continuation; no invalid draft is accepted."
+      ],
+      [
+        "P-ANALYSIS-LIMIT",
+        "[PROPOSED] 10 seconds of analysis per candidate.",
+        "A stop condition, not a response-time guarantee. A checked candidate remains VALID_FEASIBLE; otherwise use the actual proven/inconclusive outcome."
+      ],
+      [
+        "P-CANDIDATES",
+        "[PROPOSED] At most 5 candidates in one comparison, including no intervention.",
+        "A PM chooses which manual candidates to include when the comparison would exceed this count; never silently discard a supplied candidate."
+      ],
+      [
+        "P-FRESHNESS",
+        "[PROPOSED] More than 2 elapsed project working days since the latest work/remaining-effort/blocker confirmation of an IN_PROGRESS task; use actual start if none.",
+        "Flag old work facts; preserve the value and timestamp. This is not expiry of requirements or a requirement to reconfirm standing calendars every two days."
+      ],
+      [
+        "P-INVITE-TTL",
+        "[PROPOSED] 48 elapsed hours from issue.",
+        "Unused invitations expire; resend replaces the old link. No mandatory email delivery integration."
+      ],
+      [
+        "P-UNIT",
+        "[PROPOSED] Person-hours in increments of 0.5 for effort/capacity/context effort; dates use the project-local calendar.",
+        "Equivalent to the prior proposed half-hour effort granularity, not a new implementation mechanism."
+      ],
+      [
+        "P-CALENDAR",
+        "[PROPOSED] Mon–Fri working week, with explicit project holidays and Developer leave/availability exceptions.",
+        "No default daily hours are invented: each Developer's dated project capacity requires PM confirmation."
+      ],
+      [
+        "P-OBJECTIVE",
+        "[PROPOSED] In order: weighted positive preferred-target lateness; elapsed project duration; changed-owner count; sum of absolute start-date movement. LOW/NORMAL/HIGH weights = 1/2/3.",
+        "Compare in this priority order, not a blended AI score. Score each registered commitment once; hard constraints are always enforced. Stable IDs break display ties only."
+      ],
+      [
+        "P-EVIDENCE-FORMATS",
+        "[PROPOSED] PDF, PNG, JPEG, TXT, CSV, JSON and DOCX.",
+        "Files are retained as evidence for human review, not executed. Replacing a file creates a new UNREVIEWED revision."
+      ],
+      [
+        "P-WARNINGS",
+        "[PROPOSED] Duplicate: exact description equality within requirement/task item type after ignoring case and collapsing whitespace. Review hints: standalone TBD, TODO, it, they, this, fast, easy or soon, ignoring case.",
+        "Apply to requirement/task draft text; report matching item/token. These minimum lexical hints do not prove semantic ambiguity; PM acknowledgement/correction is explicit and never merges content automatically."
+      ]
+    ],
+    [
+      ["Rule", "Definition"],
+      [
+        "V1 — visibility [PROPOSED]",
+        "Active members see baseline scope, task status, schedules and decision summaries. Individual work logs: their author and PM only. Evidence files: PM, assigned Authorized reviewers and their uploader, while still a member. A Developer workload query returns allocation/capacity, not other people's private work logs. Removed/deactivated users have no continuing access."
+      ],
+      [
+        "D-ACCEPTANCE — closure [PROPOSED]",
+        "All mandatory leaf work implementation-complete; every mandatory requirement has at least one AGREED criterion; every AGREED criterion required by the recorded project policy has current passing evidence; no OPEN blocker on mandatory scope; no unresolved applicability review on that scope. Self-review is allowed only with explicit reviewer permission unless the PM's policy disables it. No waiver bypass is assumed."
+      ],
+      [
+        "D-EDIT — consequential changes",
+        "Editing a DRAFT does not alter a baseline. Changes to current BASELINED scope, ACTIVE owners/dates or commitments use effect authorization. Routine work facts are recorded directly by their permitted actor and can make pending proposals stale."
+      ],
+      [
+        "D-COMPARE — comparable recovery [PROPOSED]",
+        "An improvement label requires comparable scope/commitments and a strictly better P-OBJECTIVE result than a feasible no-intervention reference. If reference dates are unavailable, show NOT_COMPARABLE. Scope deferral/date renegotiation is a disclosed trade-off, not proof of faster execution. A PROVEN_INFEASIBLE reference and validated feasible candidate may be labelled FEASIBILITY_RESTORED, without a numeric date-gain claim. An INCONCLUSIVE reference does not establish infeasibility."
+      ],
+      [
+        "D-CALENDAR — day boundaries [PROPOSED]",
+        "Task timelines are planned on project working dates. An occupied positive-capacity date is reserved for that task; unused capacity on its final date is not shared with another task. Zero-capacity gaps do not release ownership. A finish-to-start successor begins after the predecessor's last occupied date."
+      ],
+      [
+        "D-NFR — boundary",
+        "Stop conditions, retry counts and invitation expiry specify observable transitions, not latency, throughput or availability guarantees. No framework, storage product, scheduling algorithm or engineering quality target is prescribed. All [PROPOSED] choices need author confirmation."
+      ],
+      [
+        "D-NOTIFY — recipients [PROPOSED]",
+        "Assignments: assigned Developer and PM. Blockers: blocked-task owner and PM. Actionable PM decision requests: current PMs only. Recorded decisions: active project members with V1 access. Analysis outcomes: requester and PM. Retrieved events remain subject to current project access."
+      ],
+      [
+        "D-FIELDS — entry/import defaults [PROPOSED]",
+        "Requirements need title, description and LOW/NORMAL/HIGH priority. Tasks need title, description, LOW/NORMAL/HIGH priority, GROUP/LEAF type and mandatory flag. Leaves need positive estimated effort, nonnegative remaining effort and an explicit required-skill set (empty means no specialization); all hours use P-UNIT. Groups aggregate leaf effort. Missing ready date uses the planning cutoff except for unknown blockers; milestone, parent and requirement links may be blank. Dependencies reference leaves and parent links reference groups. Import references are unambiguous within the selected project."
+      ]
+    ],
+    [
+      ["Scope responsibility", "Active FR coverage"],
+      ["R1 — Requirements/task graph", "FR-029, FR-031, FR-128–169, FR-252, FR-257–258"],
+      [
+        "R2 — Scheduling/feasibility",
+        "FR-036, FR-038–039, FR-041, FR-115–127, FR-170–180, FR-251, FR-262"
+      ],
+      ["R3 — Change impact/scope", "FR-057–058, FR-060–062, FR-198–204, FR-260–261"],
+      ["R4 — Monitoring/bottlenecks", "FR-047–048, FR-181–192"],
+      ["R5 — Recovery/replanning", "FR-065, FR-068, FR-070–071, FR-205–212"],
+      ["R6 — Provenance/authorization", "FR-074, FR-076–077, FR-079–080, FR-213–219, FR-259"],
+      ["R7 — Operational workspace", "FR-001, FR-088, FR-091–114, FR-220–250"],
+      ["Acceptance across R1/R3/R7", "FR-051, FR-053–055, FR-193–197, FR-253–256"]
+    ],
+    [
+      ["Decision", "Default / author confirmation needed"],
+      [
+        "Review authority and self-review",
+        "[PROPOSED] Existing members only; explicit reviewer permission; self-review allowed unless disabled in the project policy. PM baseline authorization alone never agrees criteria."
+      ],
+      [
+        "Work-log and evidence visibility",
+        "[PROPOSED] V1. Confirm whether other Developers should ever see individual work logs or evidence beyond their review assignments."
+      ],
+      [
+        "Calendar, units and reservations",
+        "[PROPOSED] P-CALENDAR, P-UNIT and D-CALENDAR; PM confirms daily usable capacity and outside reservations. Started owners stay locked."
+      ],
+      [
+        "Acceptance and closure",
+        "[PROPOSED] D-ACCEPTANCE, no waivers; file replacement requires renewed review. Confirm the required criterion set before baselining."
+      ],
+      [
+        "Invitation, recovery and deactivation",
+        "[PROPOSED] P-INVITE-TTL; PM issues project invitations; Account operator provisions first account and assists recovery/deactivation; final-active-PM guard applies."
+      ],
+      [
+        "Membership removal",
+        "[PROPOSED] Reject removal while any unfinished task remains assigned; first authorize reassignment/withdrawal of unstarted work, and finish started work. Preserve history and terminate future planning/reviewer access on removal."
+      ],
+      [
+        "AI permission and provenance",
+        "[PROPOSED] Project AI use is off until the PM permits the disclosed data categories/provider; model identifier, time and input-version references remain inspectable. No provider/hosting commitment is made."
+      ],
+      [
+        "Limits and content warnings",
+        "[PROPOSED] P-AI-REPAIRS, P-ANALYSIS-LIMIT, P-CANDIDATES, P-FRESHNESS and P-WARNINGS. Confirm these as workflow defaults, not quality guarantees."
+      ],
+      [
+        "Scheduling priorities",
+        "[PROPOSED] P-OBJECTIVE uses LOW/NORMAL/HIGH weights 1/2/3 without double-counting commitments; changed scope/deadlines require trade-off disclosure."
+      ],
+      [
+        "Evidence formats and CSV fields",
+        "[PROPOSED] P-EVIDENCE-FORMATS; CSV templates use the fields named in their requirement criteria, with missing optional values blank. Confirm formats and field names before implementation."
+      ]
+    ]
+  ]
+}
