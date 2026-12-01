@@ -1,7 +1,7 @@
 // Sources: catalogue.json groups A/B (original FR-001–016 and gap FR-243–251/262),
 // specification.json parameter/shared-rule tables, and Revised_v1_1.docx D-EDIT/V1.
 import { useState, type FormEvent } from 'react';
-import type { AppState, Membership, Project, Role } from '../model';
+import type { AppState, Membership, Role } from '../model';
 import { useApp } from '../store';
 import { accountName, newId, timestamp, today } from '../helpers';
 import { makeProject } from '../seed';
@@ -25,7 +25,6 @@ const data = (event: FormEvent<HTMLFormElement>) => {
   return new FormData(event.currentTarget);
 };
 const text = (d: FormData, key: string) => String(d.get(key) ?? '').trim();
-const values = (d: FormData, key: string) => d.getAll(key).map(String);
 const member = (accountId: string, role: Role): Membership => ({
   accountId,
   role,
@@ -1113,111 +1112,78 @@ export function SettingsPage() {
         Account operators do not receive project-setting rights automatically.
       </Empty>
     );
-  return <SettingsForm key={`${project.id}-${project.revision}`} />;
+  return <SettingsForm key={project.id + '-' + project.revision} />;
 }
+
 function SettingsForm() {
-  const { state, actor, project, isPM, transact } = useApp();
+  const { actor, project, isPM, transact } = useApp();
   const [error, setError] = useState('');
-  const [aiOptIn, setAiOptIn] = useState(false);
   const editable = isPM && project.status === 'OPEN';
-  function save(event: FormEvent<HTMLFormElement>) {
-    const d = data(event),
-      name = text(d, 'name'),
-      start = text(d, 'start'),
-      zone = text(d, 'zone'),
-      deadline = text(d, 'deadline'),
-      reason = text(d, 'reason');
-    const parameters = {
-      repairs: Number(text(d, 'repairs')),
-      candidateLimit: Number(text(d, 'candidateLimit')),
-      analysisSeconds: Number(text(d, 'analysisSeconds')),
-      freshnessDays: Number(text(d, 'freshnessDays')),
-      invitationHours: Number(text(d, 'invitationHours')),
-    };
-    if (!name || !start || !deadline || deadline < start || !zone || !reason) {
-      setError('Name, ordered start / deadline dates, time zone and decision reason are required.');
+
+  function saveDetails(event: FormEvent<HTMLFormElement>) {
+    const d = data(event);
+    const name = text(d, 'name');
+    const description = text(d, 'description');
+    const start = text(d, 'start');
+    if (!name || !start) {
+      setError('Project name and start date are required.');
       return;
     }
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: zone }).format();
-    } catch {
-      setError('Use a valid IANA time zone, such as UTC or Asia/Karachi.');
-      return;
-    }
-    if (
-      Object.values(parameters).some((n) => !Number.isInteger(n) || n < 0) ||
-      parameters.candidateLimit < 1 ||
-      parameters.analysisSeconds < 1 ||
-      parameters.invitationHours < 1
-    ) {
-      setError(
-        'Limits must be whole numbers; candidates, analysis seconds and invitation hours must be positive.',
-      );
-      return;
-    }
-    const formats = values(d, 'formats');
-    if (!formats.length) {
-      setError('Select at least one evidence format.');
-      return;
-    }
-    if (
-      (deadline !== project.deadline || d.has('hard') !== project.hardDeadline) &&
-      project.activePlanId
-    ) {
-      setError(
-        'An active schedule exists. Revise its delivery commitment through reviewed change effects, not direct settings.',
-      );
-      return;
-    }
+
     const ok = transact(
-      'Project settings effect authorized and applied',
+      'Project details updated',
       (draft) => {
         const p = selected(draft);
         p.name = name;
-        p.description = text(d, 'description');
+        p.description = description;
         p.startDate = start;
-        p.timeZone = zone;
-        p.deadline = deadline;
-        p.hardDeadline = d.has('hard');
-        p.parameters = parameters;
-        p.policy = { selfReview: d.has('selfReview'), strictClosure: true, formats };
-        // originalDeadline is intentionally immutable. Previous settings remain audit-inspectable.
-        draft.audit.push({
-          id: newId('admin-settings'),
-          at: timestamp(),
-          actorId: draft.actorId!,
-          projectId: p.id,
-          label: 'Project settings decision snapshot',
-          reason,
-          detail: JSON.stringify({
-            previous: {
-              name: project.name,
-              startDate: project.startDate,
-              timeZone: project.timeZone,
-              deadline: project.deadline,
-              hardDeadline: project.hardDeadline,
-              parameters: project.parameters,
-              policy: project.policy,
-            },
-            latest: { name, start, zone, deadline, parameters, formats },
-          }),
-        });
       },
-      { role: 'PM', expectedRevision: project.revision, reason },
+      { role: 'PM', planning: false },
     );
     if (ok) setError('');
   }
+
+  function createProject(event: FormEvent<HTMLFormElement>) {
+    const d = data(event);
+    const name = text(d, 'name');
+    const description = text(d, 'description');
+    const start = text(d, 'start');
+    if (!name || !start) {
+      setError('New project name and start date are required.');
+      return;
+    }
+
+    transact(
+      'Project created',
+      (draft) => {
+        const p = makeProject(name, actor!.id);
+        p.description = description;
+        p.startDate = start;
+        p.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        if (p.deadline < start) {
+          p.deadline = start;
+          p.originalDeadline = start;
+        }
+        p.members[0] = member(actor!.id, 'PM');
+        draft.projects.push(p);
+        draft.selectedProjectId = p.id;
+      },
+      { role: 'PM', planning: false, allowClosed: true },
+    );
+    setError('');
+  }
+
   return (
     <div className="v2-stack">
       <PageTitle
-        eyebrow="Project governance"
+        eyebrow="Project"
         title="Settings"
-        description="PM-confirmed settings affect planning revision. All enforcement in this workspace is local and frontend-only."
+        description="Edit basic details or create a project."
       />
       <ClosedNotice />
       <ErrorMessage message={error} />
-      <Panel title="Project identity & commitments">
-        <form className="v2-form" onSubmit={save}>
+      <Panel title="Project details">
+        <form className="v2-form" onSubmit={saveDetails}>
           <fieldset disabled={!editable}>
             <Field label="Project name">
               <input name="name" defaultValue={project.name} required />
@@ -1225,315 +1191,34 @@ function SettingsForm() {
             <Field label="Description">
               <textarea name="description" defaultValue={project.description} />
             </Field>
-            <Field label="Planning start date">
+            <Field label="Start date">
               <input name="start" type="date" defaultValue={project.startDate} required />
             </Field>
-            <Field label="Project time zone">
-              <input name="zone" defaultValue={project.timeZone} required />
-            </Field>
-            <p>
-              Calendar: Mon–Fri [PROPOSED]. Custom working days and project holidays require a
-              richer calendar model; this form does not pretend to save them.
-            </p>
-            <Field label="Latest authorized delivery date">
-              <input name="deadline" type="date" defaultValue={project.deadline} required />
-            </Field>
-            <p>
-              Original delivery date: <strong>{project.originalDeadline}</strong>. Original date is
-              retained when the latest date changes.
-            </p>
-            <label>
-              <input name="hard" type="checkbox" defaultChecked={project.hardDeadline} /> Delivery
-              date is a hard constraint (otherwise a preferred target)
-            </label>
-            <h4>Proposed workflow limits</h4>
-            <p>
-              Defaults await author confirmation. Limits are stopping rules, never a guarantee of
-              feasible or optimal results. Freshness counts working days for in-progress work facts,
-              not standing calendars.
-            </p>
-            {(
-              [
-                { key: 'repairs', label: 'AI correction attempts', min: 0 },
-                {
-                  key: 'candidateLimit',
-                  label: 'Maximum comparison candidates (including no intervention)',
-                  min: 1,
-                },
-                { key: 'analysisSeconds', label: 'Analysis seconds per candidate', min: 1 },
-                {
-                  key: 'freshnessDays',
-                  label: 'Work-fact freshness threshold (working days)',
-                  min: 0,
-                },
-                { key: 'invitationHours', label: 'Invitation lifetime (elapsed hours)', min: 1 },
-              ] as const
-            ).map((p) => (
-              <Field key={p.key} label={p.label}>
-                <input
-                  type="number"
-                  min={p.min}
-                  step="1"
-                  name={p.key}
-                  defaultValue={project.parameters[p.key]}
-                  required
-                />
-              </Field>
-            ))}
-            <h4>Acceptance policy</h4>
-            <label>
-              <input type="checkbox" name="selfReview" defaultChecked={project.policy.selfReview} />{' '}
-              Permit self-review only for explicitly authorized reviewers [PROPOSED]
-            </label>
-            <p>
-              Mandatory implementation, agreed criteria, current passing evidence, no open mandatory
-              blockers and no unresolved applicability review remain required. No waiver bypass.
-            </p>
-            <fieldset>
-              <legend>Accepted evidence formats [PROPOSED]</legend>
-              {['PDF', 'PNG', 'JPEG', 'TXT', 'CSV', 'JSON', 'DOCX'].map((f) => (
-                <label key={f}>
-                  <input
-                    type="checkbox"
-                    name="formats"
-                    value={f}
-                    defaultChecked={project.policy.formats.includes(f)}
-                  />
-                  {f}
-                </label>
-              ))}
-            </fieldset>
-            <Field label="Decision / authorization reason">
-              <textarea name="reason" required />
-            </Field>
-            <VButton variant="primary" type="submit">
-              Authorize and apply these settings
+            <VButton type="submit" variant="primary">
+              Save project details
             </VButton>
           </fieldset>
         </form>
       </Panel>
-      <Panel title="Milestone commitments">
-        <p>
-          Every milestone has a priority and hard / preferred classification. Revisions retain
-          original records and the associated decision in audit history.
-        </p>
-        {project.milestones.length ? (
-          project.milestones.map((m) => (
-            <MilestoneEditor key={`${m.id}-${m.date}-${m.title}`} milestone={m} />
-          ))
-        ) : (
-          <Empty title="No milestone commitments" />
-        )}
-        {isPM && <MilestoneEditor />}
-      </Panel>
-      <Panel title="External AI processing">
-        <Badge tone={project.aiEnabled ? 'amber' : 'neutral'}>
-          {project.aiEnabled
-            ? 'OPTED IN — provider not connected'
-            : 'DISABLED — manual workflows remain available'}
-        </Badge>
-        <p>
-          Before opting in, review designated payload categories: requirement descriptions and
-          versions; clarification questions and assumptions; task descriptions, estimates and
-          dependencies; required skill labels; acceptance criteria; and selected planning context.
-          Do not include credentials, private individual logs, evidence files or account contact
-          details. A future integration must show the exact payload before sending.
-        </p>
-        <p>
-          Provenance boundary: generated content must retain provider, model, source input
-          identifiers and generation time; it starts SUGGESTED, requires PM acceptance as a draft,
-          and separate baseline authorization. AI acceptance never authorizes a schedule or
-          criterion agreement. No external provider calls are made here.
-        </p>
-        {!project.aiEnabled && (
-          <label>
-            <input
-              type="checkbox"
-              checked={aiOptIn}
-              disabled={!editable}
-              onChange={(e) => setAiOptIn(e.target.checked)}
-            />{' '}
-            I explicitly opt in to the disclosed payload categories for this project
-          </label>
-        )}
-        <VButton
-          disabled={!editable || (!project.aiEnabled && !aiOptIn)}
-          onClick={() =>
-            transact(
-              project.aiEnabled ? 'External AI consent withdrawn' : 'External AI consent recorded',
-              (draft) => {
-                selected(draft).aiEnabled = !selected(draft).aiEnabled;
-              },
-              {
-                role: 'PM',
-                reason: project.aiEnabled
-                  ? 'PM withdrew external AI consent'
-                  : 'PM explicitly opted in after payload-category disclosure',
-              },
-            )
-          }
-        >
-          {project.aiEnabled ? 'Disable external AI processing' : 'Record explicit AI opt-in'}
-        </VButton>
-      </Panel>
       {isPM && (
         <Panel title="Create another project">
-          <form
-            className="v2-form"
-            onSubmit={(e) => {
-              const d = data(e),
-                name = text(d, 'name'),
-                description = text(d, 'description'),
-                start = text(d, 'start'),
-                zone = text(d, 'zone');
-              if (!name || !start || !zone) {
-                setError('New project name, planning start and time zone are required.');
-                return;
-              }
-              try {
-                new Intl.DateTimeFormat('en', { timeZone: zone }).format();
-              } catch {
-                setError('New project time zone must be a valid IANA name.');
-                return;
-              }
-              transact(
-                'Project created',
-                (draft) => {
-                  const p = makeProject(name, actor!.id);
-                  p.description = description;
-                  p.startDate = start;
-                  p.timeZone = zone;
-                  if (p.deadline < start) {
-                    p.deadline = start;
-                    p.originalDeadline = start;
-                  }
-                  p.members[0] = member(actor!.id, 'PM');
-                  draft.projects.push(p);
-                  draft.selectedProjectId = p.id;
-                },
-                { role: 'PM', planning: false, allowClosed: true },
-              );
-            }}
-          >
-            <Field label="New project name">
+          <form className="v2-form" onSubmit={createProject}>
+            <Field label="Project name">
               <input name="name" required />
             </Field>
-            <Field label="New project description">
+            <Field label="Description">
               <textarea name="description" />
             </Field>
-            <Field label="New planning start date">
+            <Field label="Start date">
               <input type="date" name="start" defaultValue={today()} required />
             </Field>
-            <Field label="New project time zone">
-              <input name="zone" defaultValue={project.timeZone} required />
-            </Field>
-            <p>
-              Mon–Fri calendar [PROPOSED]; starts manual-first, with AI disabled and capacity
-              awaiting confirmation.
-            </p>
+            <p>You will be the project manager. Add team members from the Team page.</p>
             <VButton type="submit" variant="primary">
-              Create and select project
+              Create and open project
             </VButton>
           </form>
         </Panel>
       )}
-      {isPM && (
-        <Panel title="Setting and commitment decisions">
-          {state.audit
-            .filter(
-              (a) =>
-                a.projectId === project.id &&
-                ['Project settings decision snapshot', 'Milestone commitment decision'].includes(
-                  a.label,
-                ),
-            )
-            .map((a) => (
-              <details key={a.id}>
-                <summary>
-                  {a.at} · {a.reason}
-                </summary>
-                <pre>{a.detail}</pre>
-              </details>
-            ))}
-        </Panel>
-      )}
     </div>
-  );
-}
-function MilestoneEditor({ milestone }: { milestone?: Project['milestones'][number] }) {
-  const { project, isPM, transact } = useApp();
-  const [error, setError] = useState('');
-  return (
-    <form
-      className="v2-form"
-      onSubmit={(e) => {
-        const d = data(e),
-          title = text(d, 'title'),
-          date = text(d, 'date'),
-          reason = text(d, 'reason');
-        if (!title || !date || date < project.startDate || !reason) {
-          setError('Title, date on or after project start, and decision reason are required.');
-          return;
-        }
-        if (milestone && project.activePlanId) {
-          setError('Revise an active plan’s commitment through reviewed change effects.');
-          return;
-        }
-        const ok = transact(
-          'Milestone commitment authorized',
-          (draft) => {
-            const p = selected(draft);
-            const next = {
-              id: milestone?.id ?? newId('admin-milestone'),
-              title,
-              date,
-              hard: d.has('hard'),
-              priority: text(d, 'priority') as 'LOW' | 'NORMAL' | 'HIGH',
-            };
-            const index = p.milestones.findIndex((m) => m.id === next.id);
-            if (index < 0) p.milestones.push(next);
-            else p.milestones[index] = next;
-            draft.audit.push({
-              id: newId('admin-commitment'),
-              at: timestamp(),
-              actorId: draft.actorId!,
-              projectId: p.id,
-              label: 'Milestone commitment decision',
-              reason,
-              detail: JSON.stringify({ original: milestone ?? next, latest: next }),
-            });
-          },
-          { role: 'PM', expectedRevision: project.revision, reason },
-        );
-        if (ok) setError('');
-      }}
-    >
-      <ErrorMessage message={error} />
-      <fieldset disabled={!isPM || project.status === 'CLOSED'}>
-        <Field label={milestone ? 'Milestone title' : 'New milestone title'}>
-          <input name="title" defaultValue={milestone?.title ?? ''} required />
-        </Field>
-        <Field label="Target date">
-          <input type="date" name="date" defaultValue={milestone?.date ?? ''} required />
-        </Field>
-        <Field label="Business priority">
-          <select name="priority" defaultValue={milestone?.priority ?? 'NORMAL'}>
-            <option>LOW</option>
-            <option>NORMAL</option>
-            <option>HIGH</option>
-          </select>
-        </Field>
-        <label>
-          <input name="hard" type="checkbox" defaultChecked={milestone?.hard ?? false} /> Hard
-          constraint (otherwise preferred target)
-        </label>
-        <Field label="Commitment decision reason">
-          <input name="reason" required />
-        </Field>
-        <VButton type="submit">
-          {milestone ? 'Authorize milestone revision' : 'Record milestone commitment'}
-        </VButton>
-      </fieldset>
-    </form>
   );
 }
