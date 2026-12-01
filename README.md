@@ -22,16 +22,12 @@ Browser tests use system Chromium when available, with `PLAYWRIGHT_CHROMIUM_EXEC
 
 ## Try the connected workflows
 
-1. Overview shows calculated work, acceptance gaps, pending proposals and original/latest commitments from shared state.
+1. Overview shows a PM-only project report and each team member's own task summary.
 2. Requirements: add a manual draft, questions and assumptions; inspect warnings; authorize a baseline. This does not agree its criteria.
 3. People & capacity: submit/confirm skills and usable daily capacity, leave, external reservations and review permissions. Invitation and membership controls have reasoned guards.
-4. Work: create groups/leaves, link requirements/dependencies/milestones, authorize task specifications and inspect relationships. Use the Preview identity menu to act as the assigned Developer for effort, remaining work, transitions and blockers.
-5. Schedule: request a local analysis, inspect outcome independently from job status, review exact proposed effects, and explicitly authorize application. New facts make older proposals stale.
-6. Acceptance: agree a criterion with reviewer permission; record version-linked evidence; attach/download an actual local file; correct, replace, revoke or review applicability. Coding completion is separate from acceptance.
-7. Changes: propose ADD/EDIT/REMOVE scope, inspect direct/dependency paths, confirm task effects, preview delivery, authorize/reject/defer, then resume or withdraw a deferral.
-8. Recovery lab: keep hypothetical inputs isolated; compare no intervention and permitted alternatives; reassess against live facts before activation. Hypothetical absence/capacity is never silently written as fact.
-9. Reports & exchange: choose a reporting window, ask one of five read-only question types, export real CSV/JSON files, or validate/import CSV drafts with row-specific errors and no partial write.
-10. Release readiness names unmet obligations and blocks premature closure. CLOSED projects need explicit reasoned PM reopening before ordinary work edits.
+4. Work: PMs review all task assignments and progress; team members see and update their assigned tasks and blockers.
+5. Changes: review requirement changes and their effects before PM authorization.
+6. Recovery lab is a placeholder for a future version and is not implemented.
 
 Ctrl/Cmd+K opens navigation search; Escape closes native modal dialogs. Mobile navigation, visible keyboard focus, readable warm/dark themes and reduced motion are supported. Feature modules load on demand. Automated accessibility checks are not a certification or a substitute for user research/assistive-technology testing.
 

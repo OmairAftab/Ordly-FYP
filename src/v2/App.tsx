@@ -4,14 +4,10 @@ import {
   LayoutDashboard,
   BookOpen,
   ListTodo,
-  CalendarRange,
   GitCompareArrows,
   FlaskConical,
-  ShieldCheck,
   History,
   Users,
-  ChartNoAxesCombined,
-  Flag,
   Settings,
   Menu,
   X,
@@ -38,27 +34,15 @@ const SettingsPage = lazy(() =>
   import('./features/administration').then((m) => ({ default: m.SettingsPage })),
 );
 const ScopePage = lazy(() => import('./features/scope').then((m) => ({ default: m.ScopePage })));
-const AcceptancePage = lazy(() =>
-  import('./features/scope').then((m) => ({ default: m.AcceptancePage })),
-);
 const ChangesPage = lazy(() =>
   import('./features/scope').then((m) => ({ default: m.ChangesPage })),
 );
 const WorkPage = lazy(() => import('./features/work').then((m) => ({ default: m.WorkPage })));
-const PlanningPage = lazy(() =>
-  import('./features/planning').then((m) => ({ default: m.PlanningPage })),
-);
 const RecoveryPage = lazy(() =>
   import('./features/planning').then((m) => ({ default: m.RecoveryPage })),
 );
-const ReportsPage = lazy(() =>
-  import('./features/insights').then((m) => ({ default: m.ReportsPage })),
-);
 const DecisionsPage = lazy(() =>
   import('./features/insights').then((m) => ({ default: m.DecisionsPage })),
-);
-const LifecyclePage = lazy(() =>
-  import('./features/insights').then((m) => ({ default: m.LifecyclePage })),
 );
 const groups = [
   {
@@ -67,7 +51,6 @@ const groups = [
       { path: '/overview', label: 'Overview', icon: LayoutDashboard },
       { path: '/requirements', label: 'Requirements', icon: BookOpen },
       { path: '/work', label: 'Work', icon: ListTodo },
-      { path: '/schedule', label: 'Schedule', icon: CalendarRange },
     ],
   },
   {
@@ -75,7 +58,6 @@ const groups = [
     items: [
       { path: '/changes', label: 'Changes', icon: GitCompareArrows },
       { path: '/recovery', label: 'Recovery lab', icon: FlaskConical },
-      { path: '/acceptance', label: 'Acceptance', icon: ShieldCheck },
       { path: '/decisions', label: 'Decision history', icon: History },
     ],
   },
@@ -83,8 +65,6 @@ const groups = [
     title: 'KEEP IT RUNNING',
     items: [
       { path: '/team', label: 'People & capacity', icon: Users },
-      { path: '/reports', label: 'Reports & exchange', icon: ChartNoAxesCombined },
-      { path: '/readiness', label: 'Release readiness', icon: Flag },
       { path: '/settings', label: 'Project settings', icon: Settings },
     ],
   },
@@ -92,26 +72,14 @@ const groups = [
 const pages = groups.flatMap((g) => g.items);
 function Overview() {
   const { state, project: p, isPM, actor } = useApp();
-  const leaves = p.tasks.filter((t) => !t.group),
-    done = leaves.filter((t) => t.status === 'IMPLEMENTATION_COMPLETE'),
-    open = p.proposals.filter((x) => x.state === 'CANDIDATE'),
-    active = p.plans.find((x) => x.id === p.activePlanId);
-  const agreed = p.criteria.filter((c) => c.state === 'AGREED'),
-    passes = p.criteria.filter(
-      (c) =>
-        c.state === 'AGREED' &&
-        p.evidence.some(
-          (e) =>
-            e.criterionId === c.id &&
-            e.criterionVersion === c.version &&
-            e.requirementVersion ===
-              p.requirements.find((r) => r.id === c.requirementId)?.version &&
-            e.outcome === 'PASS',
-        ),
-    );
-  const focus = leaves.filter(
-    (t) => t.status !== 'IMPLEMENTATION_COMPLETE' && (isPM || t.ownerId === actor?.id),
-  );
+  const leaves = p.tasks.filter((t) => !t.group);
+  const visibleLeaves = isPM ? leaves : leaves.filter((t) => t.ownerId === actor?.id);
+  const done = visibleLeaves.filter((t) => t.status === 'IMPLEMENTATION_COMPLETE');
+  const blocked = visibleLeaves.filter((t) => t.blockers.some((b) => b.state === 'OPEN'));
+  const unassigned = leaves.filter((t) => !t.ownerId).length;
+  const open = p.proposals.filter((x) => x.state === 'CANDIDATE');
+  const active = p.plans.find((x) => x.id === p.activePlanId);
+  const focus = visibleLeaves.filter((t) => t.status !== 'IMPLEMENTATION_COMPLETE');
   return (
     <>
       <PageTitle
@@ -119,45 +87,59 @@ function Overview() {
         title="A little order. A clearer next step."
         description="Keep the plan, the actual work and the decisions in the same conversation."
         actions={
-          <Link className="v2-button primary" to="/schedule">
-            Review the plan <ArrowRight size={15} />
+          <Link className="v2-button primary" to="/work">
+            View work <ArrowRight size={15} />
           </Link>
         }
       />
-      <div className="v2-metrics">
-        <div className="v2-stat">
-          <span>Implementation</span>
-          <strong>
-            {done.length}
-            <small> / {leaves.length}</small>
-          </strong>
-          <div className="v2-progress">
-            <i style={{ width: `${leaves.length ? (done.length / leaves.length) * 100 : 0}%` }} />
+      {isPM ? (
+        <Panel title="PM project report">
+          <div className="v2-metrics">
+            <div className="v2-stat">
+              <span>Implementation complete</span>
+              <strong>
+                {done.length}
+                <small> / {leaves.length}</small>
+              </strong>
+            </div>
+            <div className="v2-stat">
+              <span>Blocked tasks</span>
+              <strong>
+                {leaves.filter((t) => t.blockers.some((b) => b.state === 'OPEN')).length}
+              </strong>
+            </div>
+            <div className="v2-stat">
+              <span>Unassigned tasks</span>
+              <strong>{unassigned}</strong>
+            </div>
+            <div className="v2-stat">
+              <span>Awaiting a decision</span>
+              <strong>{open.length}</strong>
+            </div>
           </div>
-          <small>Completed work is not accepted behaviour.</small>
-        </div>
-        <div className="v2-stat">
-          <span>Acceptance evidence</span>
-          <strong>
-            {passes.length}
-            <small> / {p.criteria.length}</small>
-          </strong>
-          <small>{agreed.length} agreed criteria · current passes only</small>
-        </div>
-        <div className="v2-stat">
-          <span>Awaiting a decision</span>
-          <strong>{open.length.toString().padStart(2, '0')}</strong>
-          <small>Proposals do not change the live plan.</small>
-        </div>
-        <div className="v2-stat">
-          <span>Current commitment</span>
-          <strong className="v2-date">{p.deadline}</strong>
-          <small>
-            {p.hardDeadline ? 'Hard constraint' : 'Preferred target'} · original{' '}
-            {p.originalDeadline}
-          </small>
-        </div>
-      </div>
+          <p>
+            Current commitment: {p.deadline} |{' '}
+            {active ? 'active plan finishes ' + active.finish : 'no active plan'}.
+          </p>
+        </Panel>
+      ) : (
+        <Panel title="Your task summary">
+          <div className="v2-metrics">
+            <div className="v2-stat">
+              <span>Your open tasks</span>
+              <strong>{visibleLeaves.length - done.length}</strong>
+            </div>
+            <div className="v2-stat">
+              <span>Your blocked tasks</span>
+              <strong>{blocked.length}</strong>
+            </div>
+            <div className="v2-stat">
+              <span>Your completed tasks</span>
+              <strong>{done.length}</strong>
+            </div>
+          </div>
+        </Panel>
+      )}
       <div className="v2-overview-layout">
         <div className="v2-stack">
           <Panel title={isPM ? 'The work worth a closer look' : 'Your work, in focus'}>
@@ -196,55 +178,8 @@ function Overview() {
               </Empty>
             )}
           </Panel>
-          <Panel title="From intent to accepted work">
-            <div className="v2-journey">
-              {[
-                {
-                  n: '01',
-                  title: 'Clarify the scope',
-                  text: `${p.requirements.length} requirements · versioned and traceable`,
-                  path: '/requirements',
-                },
-                {
-                  n: '02',
-                  title: 'Check the plan',
-                  text: active ? `Active finish ${active.finish}` : 'No schedule is active yet',
-                  path: '/schedule',
-                },
-                {
-                  n: '03',
-                  title: 'Review the evidence',
-                  text: `${p.criteria.length - passes.length} criteria still need current evidence`,
-                  path: '/acceptance',
-                },
-              ].map((x) => (
-                <Link key={x.n} to={x.path}>
-                  <span className="v2-mono">{x.n}</span>
-                  <strong>{x.title}</strong>
-                  <small>{x.text}</small>
-                  <ArrowRight size={16} />
-                </Link>
-              ))}
-            </div>
-          </Panel>
         </div>
         <div className="v2-stack">
-          <div className="v2-calm-card">
-            <CloudRain size={27} strokeWidth={1.2} />
-            <div className="v2-eyebrow">A SMALL REMINDER</div>
-            <h2>
-              Facts first.
-              <br />
-              <em>Then a considered decision.</em>
-            </h2>
-            <p>
-              Try a scenario without moving the goalposts. Compare its trade-offs, then authorize
-              only the effects you mean.
-            </p>
-            <Link to="/recovery" className="v2-text-link">
-              Step into the recovery lab <ArrowRight size={14} />
-            </Link>
-          </div>
           <Panel title="Along the way">
             {state.audit
               .filter((x) => x.projectId === p.id)
@@ -336,7 +271,11 @@ export function AppV2() {
           onClick={() => setMobile(false)}
         />
       )}
-      <aside id="v2-navigation" ref={drawer.sidebar} className={`v2-sidebar ${mobile ? 'open' : ''}`}>
+      <aside
+        id="v2-navigation"
+        ref={drawer.sidebar}
+        className={`v2-sidebar ${mobile ? 'open' : ''}`}
+      >
         <Link className="v2-brand" to="/overview" onClick={() => setMobile(false)}>
           <span className="v2-brand-symbol">
             o<span />r
@@ -502,8 +441,8 @@ export function AppV2() {
           )}
           {allowed && project.status === 'CLOSED' && (
             <div className="v2-notice">
-              This project is closed. Records remain viewable;{' '}
-              <Link to="/readiness">explicit PM reopening</Link> is required for work edits.
+              This project is closed. Records remain viewable; contact the PM if work needs to
+              resume.
             </div>
           )}
           <Suspense
@@ -524,14 +463,10 @@ export function AppV2() {
                   <Route path="/overview" element={<Overview />} />
                   <Route path="/requirements" element={<ScopePage />} />
                   <Route path="/work" element={<WorkPage />} />
-                  <Route path="/schedule" element={<PlanningPage />} />
-                  <Route path="/acceptance" element={<AcceptancePage />} />
                   <Route path="/changes" element={<ChangesPage />} />
                   <Route path="/recovery" element={<RecoveryPage />} />
                   <Route path="/team" element={<TeamPage />} />
-                  <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/decisions" element={<DecisionsPage />} />
-                  <Route path="/readiness" element={<LifecyclePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route
                     path="*"

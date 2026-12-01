@@ -271,10 +271,10 @@ export function createSeed(): AppState {
         id: 'welcome',
         projectId: p.id,
         recipientId: 'samin',
-        title: 'Review the three acceptance gaps before the first release.',
+        title: 'Review blocked and unassigned work.',
         at: timestamp(),
         read: false,
-        path: '/acceptance',
+        path: '/work',
       },
     ],
   };
