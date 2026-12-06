@@ -4,6 +4,16 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const API = 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'ordly:api-token';
 type Project = { id: string; name: string; role: 'PM' | 'TEAM_MEMBER' };
+type ProjectMember = {
+  id: string;
+  name: string;
+  email: string;
+  designation: string;
+  experience_years: number;
+  role: string;
+  skills: string[];
+  skills_confirmed: boolean;
+};
 type Task = {
   id: string;
   title: string;
@@ -36,6 +46,7 @@ export function SecureWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState(localStorage.getItem('ordly:api-project') || '');
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [members, setMembers] = useState<ProjectMember[]>([]);
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [invite, setInvite] = useState<{ email: string; project_name: string } | null>(null);
   const [page, setPage] = useState('overview');
@@ -75,6 +86,12 @@ export function SecureWorkspace() {
     // Session changes and project selection deliberately trigger explicit reloads below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, loc.pathname]);
+  useEffect(() => {
+    if (!token || !isPM || page !== 'team' || !projectId) return;
+    api<ProjectMember[]>(`/projects/${projectId}/members`, token)
+      .then(setMembers)
+      .catch((e: Error) => setError(e.message));
+  }, [token, isPM, page, projectId]);
 
   async function submit<T = Record<string, unknown>>(
     event: FormEvent<HTMLFormElement>,
@@ -535,7 +552,7 @@ export function SecureWorkspace() {
               : page === 'work'
                 ? 'Work'
                 : page === 'team'
-                  ? 'People & invitations'
+                  ? 'Team'
                   : page[0].toUpperCase() + page.slice(1)}
           </h1>
           {error && (
@@ -547,6 +564,38 @@ export function SecureWorkspace() {
             <p role="status" className="secure-notice">
               {notice}
             </p>
+          )}
+          {page === 'team' && isPM && (
+            <>
+              <div className="secure-member-grid" aria-live="polite">
+                {members.length ? (
+                  members.map((member) => (
+                    <article className="secure-member-card" key={member.id}>
+                      <div className="secure-member-heading">
+                        <h2>{member.name}</h2>
+                        <span>{member.role === 'PM' ? 'Project manager' : 'Team member'}</span>
+                      </div>
+                      <p>
+                        {member.designation || 'Designation not provided'} ·{' '}
+                        {member.experience_years} years of experience
+                      </p>
+                      <div className="secure-member-skills">
+                        {member.skills.length ? (
+                          member.skills.map((skill) => <span key={skill}>{skill}</span>)
+                        ) : (
+                          <span>No skills listed</span>
+                        )}
+                      </div>
+                      {!member.skills_confirmed && member.role !== 'PM' && (
+                        <small>Skills awaiting PM review</small>
+                      )}
+                    </article>
+                  ))
+                ) : (
+                  <p>No members are listed in this project yet.</p>
+                )}
+              </div>
+            </>
           )}
           {showNewProject && isPM && (
             <form
@@ -693,7 +742,7 @@ export function SecureWorkspace() {
           )}
           {page === 'team' && isPM && (
             <form
-              className="secure-form"
+              className="secure-form secure-invite-form"
               onSubmit={async (e) => {
                 const el = e.currentTarget;
                 await submit(e, `/projects/${projectId}/invitations`, () => {
@@ -702,7 +751,7 @@ export function SecureWorkspace() {
                 });
               }}
             >
-              <h2>Invite a team member</h2>
+              <h2>Invite a member by email</h2>
               <p>
                 The recipient gets a one time project invitation link by email and fills out their
                 profile there.
