@@ -5,6 +5,214 @@
   padding: 40px 24px;
   font-family: 'DM Sans', sans-serif;
 }
+.secure-auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 4px 0 0;
+  color: #73776f;
+  font-size: 13px;
+  font-weight: 400;
+}
+.secure-form .secure-auth-switch button {
+  border: 0;
+  background: transparent;
+  color: #235c43;
+  padding: 4px;
+  font:
+    600 13px 'DM Sans',
+    sans-serif;
+  text-decoration: underline;
+}
+.secure-form .secure-text-button {
+  align-self: flex-end;
+  border: 0;
+  background: transparent;
+  color: #235c43;
+  padding: 0;
+  font:
+    500 13px 'DM Sans',
+    sans-serif;
+  text-decoration: underline;
+}
+.secure-columns.single {
+  grid-template-columns: minmax(260px, 420px);
+}
+.secure-preview-layout {
+  min-height: 100vh;
+  background: var(--paper, #f5f3ec);
+  color: var(--ink, #333b35);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.secure-preview-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 244px;
+  background: #252f29;
+  color: #b7bcb1;
+  border-right: 1px solid #3a443b;
+  padding: 24px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+.secure-preview-brand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px 24px;
+  color: #f2f0e4;
+  text-decoration: none;
+  font-size: 31px;
+  font-weight: 600;
+  letter-spacing: -1.6px;
+}
+.secure-preview-symbol {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #8b9e7c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #c3d2b5;
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+  margin-right: 8px;
+}
+.secure-preview-period {
+  color: #a9b79b;
+  margin-left: -5px;
+}
+.secure-preview-project {
+  padding: 0 8px 17px;
+}
+.secure-preview-project label,
+.secure-preview-nav-label {
+  display: block;
+  font:
+    10px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 1.2px;
+  color: #abb7a5;
+  padding: 9px 12px 7px;
+}
+.secure-preview-project select {
+  width: 100%;
+  border: 1px solid #53614f;
+  background: #303d32;
+  color: #f0eee4;
+  padding: 10px 9px;
+  margin-top: 7px;
+  border-radius: 2px;
+  font: inherit;
+}
+.secure-preview-nav {
+  overflow-y: auto;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.secure-preview-nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 38px;
+  padding: 9px 12px;
+  color: #c3cbbb;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font:
+    13px 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+.secure-preview-nav button:hover,
+.secure-preview-nav button.active {
+  background: #3c4b3b;
+  border-color: #54664c;
+  color: #f3f2e7;
+}
+.secure-preview-footer {
+  border-top: 1px solid #3a443b;
+  padding: 15px 8px 0;
+  display: grid;
+  gap: 9px;
+  color: #c3cbbb;
+  font-size: 12px;
+}
+.secure-preview-note {
+  font:
+    italic 14px 'Newsreader',
+    serif;
+  padding-bottom: 6px;
+}
+.secure-preview-footer button,
+.secure-preview-top-actions button {
+  justify-self: start;
+  color: #c3cbbb;
+  background: transparent;
+  border: 1px solid #53614f;
+  padding: 7px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.secure-preview-main {
+  margin-left: 244px;
+  min-width: 0;
+}
+.secure-preview-topbar {
+  min-height: 72px;
+  padding: 12px 34px;
+  border-bottom: 1px solid #dedbd1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fcfbf7;
+  color: #59645c;
+  font-size: 12px;
+}
+.secure-preview-topbar b {
+  padding: 0 10px;
+  color: #9aa094;
+  font-weight: 400;
+}
+.secure-preview-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.secure-content {
+  max-width: none;
+  padding: 34px 36px 60px;
+}
+.secure-content > h1 {
+  color: #303a33;
+}
+@media (max-width: 760px) {
+  .secure-preview-sidebar {
+    position: relative;
+    width: auto;
+    inset: auto;
+    min-height: 0;
+  }
+  .secure-preview-nav {
+    max-height: 220px;
+  }
+  .secure-preview-main {
+    margin-left: 0;
+  }
+  .secure-preview-topbar {
+    padding: 12px 18px;
+  }
+  .secure-content {
+    padding: 24px 18px;
+  }
+}
 .secure-card,
 .secure-content {
   max-width: 1050px;

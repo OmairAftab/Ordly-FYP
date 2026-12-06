@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     FRONTEND_BASE_URL: str = "http://127.0.0.1:5174"
     CORS_ORIGINS: str = "http://127.0.0.1:5174"
     INVITATION_HOURS: int = 72
+    PASSWORD_RESET_MINUTES: int = 30
     SMTP_HOST: str = "smtp-relay.brevo.com"
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
@@ -89,6 +90,15 @@ class Invitation(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Task(Base):
     __tablename__ = "tasks"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
@@ -122,6 +132,15 @@ class BootstrapIn(BaseModel):
     start_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
+class ManagerSignupIn(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=200)
+    project_name: str = Field(min_length=1, max_length=160)
+    project_description: str = Field(default="", max_length=2000)
+    start_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
 class ProjectIn(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     description: str = Field(default="", max_length=2000)
@@ -131,6 +150,14 @@ class ProjectIn(BaseModel):
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    password: str = Field(min_length=12, max_length=200)
 
 
 class InviteIn(BaseModel):
@@ -229,6 +256,24 @@ def send_invitation(email: str, link: str, project_name: str) -> None:
         smtp.send_message(msg)
 
 
+def send_password_reset(email: str, link: str) -> None:
+    if not all([settings.SMTP_USER, settings.SMTP_PASS, settings.SMTP_FROM_EMAIL]):
+        raise RuntimeError("SMTP is not configured")
+    msg = EmailMessage()
+    msg["Subject"] = "Reset your Ordly password"
+    msg["From"] = f"{settings.SMTP_FROM_NAME} <{settings.SMTP_FROM_EMAIL}>"
+    msg["To"] = email
+    msg.set_content(
+        f"A password reset was requested for your Ordly account. Use this one-time link within "
+        f"{settings.PASSWORD_RESET_MINUTES} minutes: {link}\n\n"
+        "If you did not request this, you can ignore this email."
+    )
+    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20) as smtp:
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.login(settings.SMTP_USER, settings.SMTP_PASS)
+        smtp.send_message(msg)
+
+
 def create_access_token(user: User) -> dict:
     return {"access_token": token_for(user), "token_type": "bearer", "user_id": user.id, "email": user.email}
 
@@ -256,11 +301,30 @@ def health(db: Db):
     return {"ok": True, "database": "connected"}
 
 
+@app.get("/auth/setup-status")
+def setup_status(db: Db):
+    return {"setup_complete": db.scalar(select(User.id).limit(1)) is not None}
+
+
 @app.post("/auth/bootstrap")
 def bootstrap(payload: BootstrapIn, db: Db):
     if db.scalar(select(User.id).limit(1)):
         raise HTTPException(status_code=409, detail="Initial setup is already complete.")
     user = User(email=str(payload.email).lower(), password_hash=passwords.hash(payload.password), full_name=payload.name.strip())
+    project = Project(name=payload.project_name.strip(), description=payload.project_description.strip(), start_date=payload.start_date)
+    db.add_all([user, project])
+    db.flush()
+    db.add(Membership(project_id=project.id, user_id=user.id, role="PM", skills=[], skills_confirmed=True))
+    db.commit()
+    return {**create_access_token(user), "project_id": project.id, "project_name": project.name, "role": "PM"}
+
+
+@app.post("/auth/signup", status_code=201)
+def manager_signup(payload: ManagerSignupIn, db: Db):
+    email = str(payload.email).strip().lower()
+    if db.scalar(select(User.id).where(User.email == email)):
+        raise HTTPException(status_code=409, detail="An account already exists for this email. Sign in instead.")
+    user = User(email=email, password_hash=passwords.hash(payload.password), full_name=payload.name.strip())
     project = Project(name=payload.project_name.strip(), description=payload.project_description.strip(), start_date=payload.start_date)
     db.add_all([user, project])
     db.flush()
@@ -275,6 +339,55 @@ def login(payload: LoginIn, db: Db):
     if not user or not passwords.verify(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     return create_access_token(user)
+
+
+@app.post("/auth/forgot-password")
+def forgot_password(payload: ForgotPasswordIn, db: Db):
+    generic = {"message": "If an account exists for that email, a password reset link has been sent."}
+    email = str(payload.email).strip().lower()
+    user = db.scalar(select(User).where(User.email == email, User.active.is_(True)))
+    if not user:
+        return generic
+    now = datetime.now(timezone.utc)
+    raw = secrets.token_urlsafe(32)
+    reset = PasswordReset(
+        user_id=user.id,
+        token_hash=invitation_hash(raw),
+        expires_at=now + timedelta(minutes=settings.PASSWORD_RESET_MINUTES),
+    )
+    db.add(reset)
+    db.commit()
+    link = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/auth/reset-password?token={raw}"
+    try:
+        send_password_reset(email, link)
+    except Exception:
+        reset.used_at = datetime.now(timezone.utc)
+        db.commit()
+    return generic
+
+
+@app.post("/auth/reset-password/{token}")
+def reset_password(token: str, payload: ResetPasswordIn, db: Db):
+    now = datetime.now(timezone.utc)
+    reset = db.scalar(select(PasswordReset).where(PasswordReset.token_hash == invitation_hash(token)))
+    if not reset or reset.used_at or reset.expires_at <= now:
+        raise HTTPException(status_code=400, detail="This reset link is invalid, expired, or already used. Request another link.")
+    user = db.get(User, reset.user_id)
+    if not user or not user.active:
+        raise HTTPException(status_code=400, detail="This reset link is invalid, expired, or already used. Request another link.")
+    user.password_hash = passwords.hash(payload.password)
+    reset.used_at = now
+    other_resets = db.scalars(
+        select(PasswordReset).where(
+            PasswordReset.user_id == user.id,
+            PasswordReset.id != reset.id,
+            PasswordReset.used_at.is_(None),
+        )
+    ).all()
+    for other in other_resets:
+        other.used_at = now
+    db.commit()
+    return {"message": "Password changed. Sign in with your new password."}
 
 
 @app.get("/auth/me")
