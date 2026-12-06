@@ -194,6 +194,12 @@ class TaskCreate(BaseModel):
     required_skills: list[str] = Field(default_factory=list, max_length=80)
 
 
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    assignee_id: str | None = None
+    due_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
 def token_for(user: User) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode({"sub": user.id, "iat": now, "exp": now + timedelta(hours=8)}, settings.JWT_SECRET, algorithm="HS256")
@@ -528,3 +534,39 @@ def update_task_status(task_id: str, new_status: str, user: Annotated[User, Depe
     task.status = new_status
     db.commit()
     return {"id": task.id, "status": task.status}
+
+
+@app.patch("/tasks/{task_id}", response_model=TaskOut)
+def edit_task(task_id: str, payload: TaskUpdate, user: Annotated[User, Depends(auth_user)], db: Db):
+    task = db.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found.")
+    require_pm(db, task.project_id, user)
+    changes = payload.model_dump(exclude_unset=True)
+    if "title" in changes:
+        task.title = changes["title"].strip()
+    if "due_date" in changes:
+        task.due_date = changes["due_date"]
+    if "assignee_id" in changes:
+        assignee_id = changes["assignee_id"]
+        if assignee_id is not None:
+            assignee = db.get(User, assignee_id)
+            if not assignee:
+                raise HTTPException(status_code=422, detail="The selected assignee does not exist.")
+            assigned_membership = membership(db, task.project_id, assignee)
+            if assigned_membership.role != "TEAM_MEMBER":
+                raise HTTPException(status_code=422, detail="Tasks can only be assigned to project team members.")
+        task.assignee_id = assignee_id
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: str, user: Annotated[User, Depends(auth_user)], db: Db):
+    task = db.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found.")
+    require_pm(db, task.project_id, user)
+    db.delete(task)
+    db.commit()

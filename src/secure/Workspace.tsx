@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Pencil, Trash2, X, Check } from 'lucide-react';
 
 const API = 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'ordly:api-token';
@@ -51,6 +52,8 @@ export function SecureWorkspace() {
   const [invite, setInvite] = useState<{ email: string; project_name: string } | null>(null);
   const [page, setPage] = useState('overview');
   const [showNewProject, setShowNewProject] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState('');
+  const [taskEdit, setTaskEdit] = useState({ title: '', assignee_id: '', due_date: '' });
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -87,7 +90,7 @@ export function SecureWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, loc.pathname]);
   useEffect(() => {
-    if (!token || !isPM || page !== 'team' || !projectId) return;
+    if (!token || !isPM || !['team', 'work'].includes(page) || !projectId) return;
     api<ProjectMember[]>(`/projects/${projectId}/members`, token)
       .then(setMembers)
       .catch((e: Error) => setError(e.message));
@@ -440,6 +443,34 @@ export function SecureWorkspace() {
       setError(e instanceof Error ? e.message : 'Could not update task.');
     }
   }
+  async function saveTaskEdit(taskId: string) {
+    setError('');
+    try {
+      await api(`/tasks/${taskId}`, token, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: taskEdit.title,
+          assignee_id: taskEdit.assignee_id,
+          due_date: taskEdit.due_date || null,
+        }),
+      });
+      setEditingTaskId('');
+      await reloadTasks();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update the task.');
+    }
+  }
+  async function removeTask(task: Task) {
+    if (!window.confirm(`Delete task “${task.title}”? This cannot be undone.`)) return;
+    setError('');
+    try {
+      await api(`/tasks/${task.id}`, token, { method: 'DELETE' });
+      setNotice('Task deleted.');
+      await reloadTasks();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete the task.');
+    }
+  }
   return (
     <div className="secure-preview-layout">
       <aside className="secure-preview-sidebar">
@@ -687,6 +718,154 @@ export function SecureWorkspace() {
                   <p>No tasks are assigned to you yet.</p>
                 )}
               </div>
+              <div className="secure-task-table-wrap">
+                <table className="secure-task-table">
+                  <thead>
+                    <tr>
+                      <th>Task ID</th>
+                      <th>Task</th>
+                      <th>Assigned to</th>
+                      <th>Due date</th>
+                      <th>Current status</th>
+                      {isPM && <th>Actions</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tasks.length ? (
+                      tasks.map((task) => {
+                        const assignee = members.find((member) => member.id === task.assignee_id);
+                        const editing = editingTaskId === task.id;
+                        return (
+                          <tr key={`table-${task.id}`}>
+                            <td className="secure-task-id">{task.id}</td>
+                            <td>
+                              {editing ? (
+                                <input
+                                  aria-label="Task title"
+                                  value={taskEdit.title}
+                                  onChange={(e) =>
+                                    setTaskEdit({ ...taskEdit, title: e.target.value })
+                                  }
+                                  required
+                                  maxLength={240}
+                                />
+                              ) : (
+                                <strong>{task.title}</strong>
+                              )}
+                            </td>
+                            <td>
+                              {editing ? (
+                                <select
+                                  aria-label="Task assignee"
+                                  value={taskEdit.assignee_id}
+                                  onChange={(e) =>
+                                    setTaskEdit({ ...taskEdit, assignee_id: e.target.value })
+                                  }
+                                >
+                                  {members
+                                    .filter((member) => member.role === 'TEAM_MEMBER')
+                                    .map((member) => (
+                                      <option key={member.id} value={member.id}>
+                                        {member.name}
+                                      </option>
+                                    ))}
+                                </select>
+                              ) : isPM ? (
+                                assignee?.name || 'Unassigned'
+                              ) : (
+                                'You'
+                              )}
+                            </td>
+                            <td>
+                              {editing ? (
+                                <input
+                                  aria-label="Task due date"
+                                  type="date"
+                                  value={taskEdit.due_date}
+                                  onChange={(e) =>
+                                    setTaskEdit({ ...taskEdit, due_date: e.target.value })
+                                  }
+                                />
+                              ) : (
+                                task.due_date || '—'
+                              )}
+                            </td>
+                            <td>
+                              <select
+                                aria-label={`Status for ${task.title}`}
+                                value={task.status}
+                                onChange={(event) => changeStatus(task, event.target.value)}
+                              >
+                                <option value="TODO">To do</option>
+                                <option value="IN_PROGRESS">In progress</option>
+                                <option value="DONE">Done</option>
+                                <option value="BLOCKED">Blocked</option>
+                              </select>
+                            </td>
+                            {isPM && (
+                              <td className="secure-task-actions">
+                                {editing ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      aria-label="Save task changes"
+                                      title="Save"
+                                      onClick={() => saveTaskEdit(task.id)}
+                                    >
+                                      <Check size={16} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label="Cancel editing"
+                                      title="Cancel"
+                                      onClick={() => setEditingTaskId('')}
+                                    >
+                                      <X size={16} />
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      aria-label={`Edit ${task.title}`}
+                                      title="Edit task"
+                                      onClick={() => {
+                                        setEditingTaskId(task.id);
+                                        setTaskEdit({
+                                          title: task.title,
+                                          assignee_id: task.assignee_id || '',
+                                          due_date: task.due_date || '',
+                                        });
+                                      }}
+                                    >
+                                      <Pencil size={16} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="delete"
+                                      aria-label={`Delete ${task.title}`}
+                                      title="Delete task"
+                                      onClick={() => removeTask(task)}
+                                    >
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan={isPM ? 6 : 5}>
+                          {isPM ? 'No tasks yet.' : 'No tasks are assigned to you yet.'}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
               {isPM && (
                 <form
                   className="secure-form secure-create-task"
@@ -724,8 +903,19 @@ export function SecureWorkspace() {
                     <textarea name="description" />
                   </label>
                   <label>
-                    Assignee user ID (optional)
-                    <input name="assignee_id" />
+                    Assign to
+                    <select name="assignee_id" required defaultValue="">
+                      <option value="" disabled>
+                        Select a team member
+                      </option>
+                      {members
+                        .filter((member) => member.role === 'TEAM_MEMBER')
+                        .map((member) => (
+                          <option key={member.id} value={member.id}>
+                            {member.name} · {member.designation}
+                          </option>
+                        ))}
+                    </select>
                   </label>
                   <label>
                     Required skills
@@ -735,7 +925,9 @@ export function SecureWorkspace() {
                     Due date
                     <input name="due_date" type="date" />
                   </label>
-                  <button>Create task</button>
+                  <button disabled={!members.some((member) => member.role === 'TEAM_MEMBER')}>
+                    Create task
+                  </button>
                 </form>
               )}
             </>

@@ -395,6 +395,53 @@
   gap: 12px;
   margin-top: 22px;
 }
+.secure-tasklist {
+  display: none;
+}
+.secure-task-table-wrap {
+  overflow-x: auto;
+  margin: 24px 0;
+  border: 1px solid #dedbd1;
+  background: #fff;
+}
+.secure-task-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.secure-task-table th,
+.secure-task-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #e5e2da;
+  vertical-align: middle;
+}
+.secure-task-table th {
+  background: #f6f5ef;
+  color: #647066;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.secure-task-table td small {
+  display: block;
+  color: #73776f;
+  margin-top: 4px;
+}
+.secure-task-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #657065;
+  max-width: 145px;
+  overflow-wrap: anywhere;
+}
+.secure-task-table select {
+  font: inherit;
+  border: 1px solid #d9d8d1;
+  border-radius: 3px;
+  padding: 7px 9px;
+  background: #fff;
+  color: #333b35;
+}
 .secure-member-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -477,6 +524,33 @@
 }
 .secure-create-task h2 {
   margin: 0;
+}
+.secure-task-actions {
+  white-space: nowrap;
+}
+.secure-task-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  padding: 7px;
+  border: 1px solid #d9d8d1;
+  border-radius: 3px;
+  background: #fff;
+  color: #355c42;
+  cursor: pointer;
+}
+.secure-task-actions button.delete {
+  color: #a3342b;
+  border-color: #e3c4c0;
+}
+.secure-task-table input {
+  max-width: 180px;
+  min-width: 100px;
+  padding: 7px;
+  border: 1px solid #b9c3b6;
+  border-radius: 3px;
+  font: inherit;
 }
 @media (max-width: 680px) {
   .secure-shell {
