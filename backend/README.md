@@ -28,6 +28,8 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Copy that output into `JWT_SECRET`. For SMTP, use your rotated Brevo SMTP password in `SMTP_PASS`; the pasted credential should be revoked. `SMTP_FROM_EMAIL` is set to the address you provided; Brevo must verify it as a sender before it can send mail. Keep `backend/.env` private and out of source control.
 
+For the Requirements page's task breakdown, add your Google AI Studio key to `GEMINI_API_KEY` in `backend/.env`. Keep the key private. `GEMINI_MODEL` can remain at its example value unless you choose another model supported by your account. The Requirements page asks the PM to consent before sending requirement text to Gemini; generated tasks remain drafts until the PM approves them.
+
 Then run:
 
 ```powershell
@@ -53,4 +55,4 @@ The invite link uses `http://127.0.0.1:5174`. This works when the invitee opens 
 
 The first PM account and initial project are created at `http://127.0.0.1:5174/secure`. Invitations open at `/invite/accept`. The old preview remains at `/` and continues to use browser-local sample data.
 
-The API currently creates tables on first startup. For a lasting or shared deployment, add schema migrations, HTTPS, production secrets and a public frontend URL before using real project data.
+The API creates tables on first startup and applies additive task-column updates when it starts. For a lasting or shared deployment, use managed schema migrations, HTTPS, production secrets and a public frontend URL before using real project data.

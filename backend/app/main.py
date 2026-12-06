@@ -1,22 +1,29 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import secrets
 import smtplib
 import ssl
 import uuid
-from datetime import datetime, timedelta, timezone
+import math
+from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from typing import Annotated
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from google import genai
+from google.genai import types
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pwdlib import PasswordHash
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, create_engine, select
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+
+logger = logging.getLogger("ordly.gemini")
 
 
 class Settings(BaseSettings):
@@ -33,6 +40,8 @@ class Settings(BaseSettings):
     SMTP_PASS: str = ""
     SMTP_FROM_EMAIL: str = ""
     SMTP_FROM_NAME: str = "Ordly"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.8-flash"
 
 
 settings = Settings()
@@ -99,6 +108,16 @@ class PasswordReset(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class RequirementRecord(Base):
+    __tablename__ = "requirements"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(String(20000))
+    target_date: Mapped[str] = mapped_column(String(10))
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
 class Task(Base):
     __tablename__ = "tasks"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
@@ -110,6 +129,10 @@ class Task(Base):
     due_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
     assignee_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     required_skills: Mapped[list] = mapped_column(JSON, default=list)
+    effort_hours: Mapped[int] = mapped_column(Integer, default=0)
+    dependencies: Mapped[list] = mapped_column(JSON, default=list)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    requirement_id: Mapped[str | None] = mapped_column(ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True)
 
 
 def get_db():
@@ -182,6 +205,10 @@ class TaskOut(BaseModel):
     due_date: str | None
     assignee_id: str | None
     required_skills: list[str]
+    effort_hours: int = 0
+    dependencies: list[str] = Field(default_factory=list)
+    sort_order: int = 0
+    requirement_id: str | None = None
 
 
 class TaskCreate(BaseModel):
@@ -192,12 +219,63 @@ class TaskCreate(BaseModel):
     due_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     assignee_id: str | None = None
     required_skills: list[str] = Field(default_factory=list, max_length=80)
+    effort_hours: int = Field(default=0, ge=0, le=5000)
+    dependencies: list[str] = Field(default_factory=list, max_length=80)
+    sort_order: int = Field(default=0, ge=0)
 
 
 class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=240)
     assignee_id: str | None = None
     due_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    effort_hours: int | None = Field(default=None, ge=0, le=5000)
+
+
+class DecomposeIn(BaseModel):
+    requirements_text: str = Field(min_length=20, max_length=20000)
+    target_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class DraftTask(BaseModel):
+    key: str = Field(pattern=r"^[A-Za-z0-9_-]{1,24}$")
+    title: str = Field(min_length=3, max_length=240)
+    description: str = Field(min_length=1, max_length=4000)
+    required_skills: list[str] = Field(min_length=1, max_length=20)
+    effort_hours: int = Field(ge=1, le=1000)
+    dependencies: list[str] = Field(default_factory=list, max_length=40)
+    sequence: int = Field(ge=1, le=40)
+
+
+class DraftResponse(BaseModel):
+    tasks: list[DraftTask] = Field(min_length=1, max_length=40)
+
+
+# Keep the provider-facing schema deliberately plain. Gemini's structured-output
+# schema compiler can reject the bounded/pattern-constrained DraftTask schema as
+# having too many states. The returned JSON is validated against DraftResponse
+# locally immediately after generation.
+class GeminiDraftTask(BaseModel):
+    key: str
+    title: str
+    description: str
+    required_skills: list[str]
+    effort_hours: int
+    dependencies: list[str]
+    sequence: int
+
+
+class GeminiDraftResponse(BaseModel):
+    tasks: list[GeminiDraftTask]
+
+
+class ApprovedTask(DraftTask):
+    due_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class ApproveDecompositionIn(BaseModel):
+    requirements_text: str = Field(min_length=20, max_length=20000)
+    target_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    tasks: list[ApprovedTask] = Field(min_length=1, max_length=40)
 
 
 def token_for(user: User) -> str:
@@ -241,6 +319,54 @@ def require_pm(db: Session, project_id: str, user: User) -> Membership:
 
 def invitation_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def ordered_draft(tasks: list[DraftTask]) -> list[DraftTask]:
+    by_key = {task.key: task for task in tasks}
+    if len(by_key) != len(tasks):
+        raise HTTPException(status_code=422, detail="Generated tasks contain duplicate keys.")
+    for task in tasks:
+        if task.key in task.dependencies or any(dep not in by_key for dep in task.dependencies):
+            raise HTTPException(status_code=422, detail="Generated task dependencies are invalid.")
+    remaining = {task.key: set(task.dependencies) for task in tasks}
+    result: list[DraftTask] = []
+    while remaining:
+        ready = sorted(
+            (key for key, deps in remaining.items() if not deps),
+            key=lambda key: (by_key[key].sequence, key),
+        )
+        if not ready:
+            raise HTTPException(status_code=422, detail="Generated task dependencies contain a cycle.")
+        for key in ready:
+            result.append(by_key[key])
+            remaining.pop(key)
+            for deps in remaining.values():
+                deps.discard(key)
+    return result
+
+
+def add_workdays(start: date, count: int) -> date:
+    current = start
+    days_left = max(1, count)
+    while current.weekday() >= 5:
+        current += timedelta(days=1)
+    days_left -= 1
+    while days_left:
+        current += timedelta(days=1)
+        if current.weekday() < 5:
+            days_left -= 1
+    return current
+
+
+def assign_provisional_dates(tasks: list[DraftTask], project_start: date) -> list[dict]:
+    due_by_key: dict[str, date] = {}
+    result = []
+    for order, task in enumerate(tasks, 1):
+        earliest = max((due_by_key[key] for key in task.dependencies), default=project_start)
+        due = add_workdays(earliest, math.ceil(task.effort_hours / 8))
+        due_by_key[task.key] = due
+        result.append({**task.model_dump(), "sequence": order, "due_date": due.isoformat()})
+    return result
 
 
 def send_invitation(email: str, link: str, project_name: str) -> None:
@@ -299,6 +425,11 @@ def startup():
     if len(settings.JWT_SECRET) < 32 or settings.JWT_SECRET == "CHANGE_ME_TO_A_LONG_RANDOM_VALUE":
         raise RuntimeError("Set JWT_SECRET to a random value of at least 32 characters in backend/.env.")
     Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS effort_hours INTEGER NOT NULL DEFAULT 0"))
+        connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS dependencies JSON NOT NULL DEFAULT '[]'"))
+        connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0"))
+        connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS requirement_id VARCHAR(36) REFERENCES requirements(id) ON DELETE SET NULL"))
 
 
 @app.get("/health")
@@ -503,7 +634,115 @@ def list_tasks(project_id: str, user: Annotated[User, Depends(auth_user)], db: D
     query = select(Task).where(Task.project_id == project_id)
     if m.role != "PM":
         query = query.where(Task.assignee_id == user.id)
-    return db.scalars(query.order_by(Task.due_date, Task.title)).all()
+    return db.scalars(query.order_by(Task.sort_order, Task.due_date, Task.title)).all()
+
+
+@app.post("/projects/{project_id}/requirements/decompose")
+def decompose_requirements(
+    project_id: str,
+    payload: DecomposeIn,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    require_pm(db, project_id, user)
+    if not settings.GEMINI_API_KEY:
+        raise HTTPException(status_code=503, detail="Gemini is not configured. Add GEMINI_API_KEY to backend/.env and restart the backend.")
+    project = db.get(Project, project_id)
+    target_date = date.fromisoformat(payload.target_date)
+    project_start = date.fromisoformat(project.start_date)
+    prompt = (
+        "Break the project manager's requirements into a clear, minimal implementation plan. "
+        "Return concrete software tasks, ordered by sequence. Include dependencies only when a task "
+        "cannot reasonably start before another task is complete. Use stable unique keys such as T1. "
+        "Use concise titles and actionable descriptions. List practical skill labels, effort estimates "
+        "in person-hours, and 1-based sequence. Do not assign people or invent requirements. "
+        "Limit the plan to 40 tasks. Requirements follow:\n\n"
+        f"{payload.requirements_text}"
+    )
+    try:
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        response = client.models.generate_content(
+            model=settings.GEMINI_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=GeminiDraftResponse,
+                temperature=0.2,
+            ),
+        )
+        if not response.text:
+            raise ValueError("Gemini returned an empty response.")
+        generated = DraftResponse.model_validate_json(response.text)
+        ordered = ordered_draft(generated.tasks)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        # Do not log the submitted requirements or the API key; the SDK error gives
+        # us the actionable HTTP status and provider message needed for diagnosis.
+        logger.warning("Gemini task drafting failed (%s): %s", type(exc).__name__, exc)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Task draft generation failed ({type(exc).__name__}): {exc}",
+        ) from exc
+    scheduled = assign_provisional_dates(ordered, project_start)
+    finish = max(date.fromisoformat(task["due_date"]) for task in scheduled)
+    warning = None
+    if finish > target_date:
+        warning = f"The dependency-based estimate finishes on {finish.isoformat()}, after the target date {target_date.isoformat()}. Review estimates or target date."
+    return {
+        "requirements_text": payload.requirements_text,
+        "target_date": payload.target_date,
+        "tasks": scheduled,
+        "estimated_finish": finish.isoformat(),
+        "warning": warning,
+        "schedule_assumption": "Effort is estimated at 8 hours per working day. Independent tasks share the project start date; dependencies begin after predecessor completion. No team capacity or holidays are included.",
+    }
+
+
+@app.post("/projects/{project_id}/requirements/approve", status_code=201)
+def approve_decomposition(
+    project_id: str,
+    payload: ApproveDecompositionIn,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    require_pm(db, project_id, user)
+    date.fromisoformat(payload.target_date)
+    ordered = ordered_draft(payload.tasks)
+    task_ids = {task.key: uid() for task in ordered}
+    due_by_key: dict[str, date] = {}
+    for task in ordered:
+        due = date.fromisoformat(task.due_date)
+        for dependency in task.dependencies:
+            if due < due_by_key[dependency]:
+                raise HTTPException(status_code=422, detail="A task due date cannot be earlier than its dependency.")
+        due_by_key[task.key] = due
+    requirement = RequirementRecord(
+        project_id=project_id,
+        text=payload.requirements_text,
+        target_date=payload.target_date,
+        created_by=user.id,
+    )
+    db.add(requirement)
+    db.flush()
+    for position, task in enumerate(ordered, 1):
+        db.add(Task(
+            id=task_ids[task.key],
+            project_id=project_id,
+            title=task.title.strip(),
+            description=task.description.strip(),
+            status="TODO",
+            priority="MEDIUM",
+            due_date=task.due_date,
+            assignee_id=None,
+            required_skills=list(dict.fromkeys(skill.strip() for skill in task.required_skills if skill.strip())),
+            effort_hours=task.effort_hours,
+            dependencies=[task_ids[key] for key in task.dependencies],
+            sort_order=position,
+            requirement_id=requirement.id,
+        ))
+    db.commit()
+    return {"requirement_id": requirement.id, "task_ids": list(task_ids.values()), "count": len(task_ids), "message": "Approved tasks were added to Work without assignees."}
 
 
 @app.post("/projects/{project_id}/tasks", response_model=TaskOut, status_code=201)
@@ -514,7 +753,7 @@ def add_task(project_id: str, payload: TaskCreate, user: Annotated[User, Depends
         if not assignee:
             raise HTTPException(status_code=422, detail="The selected assignee does not exist.")
         membership(db, project_id, assignee)
-    task = Task(project_id=project_id, title=payload.title, description=payload.description, status=payload.status, priority=payload.priority, due_date=payload.due_date, assignee_id=payload.assignee_id, required_skills=payload.required_skills)
+    task = Task(project_id=project_id, title=payload.title, description=payload.description, status=payload.status, priority=payload.priority, due_date=payload.due_date, assignee_id=payload.assignee_id, required_skills=payload.required_skills, effort_hours=payload.effort_hours, dependencies=payload.dependencies, sort_order=payload.sort_order)
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -547,6 +786,8 @@ def edit_task(task_id: str, payload: TaskUpdate, user: Annotated[User, Depends(a
         task.title = changes["title"].strip()
     if "due_date" in changes:
         task.due_date = changes["due_date"]
+    if "effort_hours" in changes:
+        task.effort_hours = changes["effort_hours"]
     if "assignee_id" in changes:
         assignee_id = changes["assignee_id"]
         if assignee_id is not None:

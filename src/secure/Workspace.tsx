@@ -25,6 +25,23 @@ type Task = {
   assignee_id: string | null;
   required_skills: string[];
 };
+type DecompositionDraft = {
+  requirements_text: string;
+  target_date: string;
+  tasks: Array<{
+    key: string;
+    title: string;
+    description: string;
+    required_skills: string[];
+    effort_hours: number;
+    dependencies: string[];
+    sequence: number;
+    due_date: string;
+  }>;
+  estimated_finish: string;
+  warning: string | null;
+  schedule_assumption: string;
+};
 async function api<T>(path: string, token?: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...init,
@@ -47,6 +64,14 @@ export function SecureWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState(localStorage.getItem('ordly:api-project') || '');
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [requirementsText, setRequirementsText] = useState('');
+  const [targetDate, setTargetDate] = useState(() => {
+    const target = new Date();
+    target.setDate(target.getDate() + 30);
+    return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+  });
+  const [decomposition, setDecomposition] = useState<DecompositionDraft | null>(null);
+  const [aiConsent, setAiConsent] = useState(false);
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [invite, setInvite] = useState<{ email: string; project_name: string } | null>(null);
@@ -450,7 +475,7 @@ export function SecureWorkspace() {
         method: 'PATCH',
         body: JSON.stringify({
           title: taskEdit.title,
-          assignee_id: taskEdit.assignee_id,
+          assignee_id: taskEdit.assignee_id || null,
           due_date: taskEdit.due_date || null,
         }),
       });
@@ -487,6 +512,9 @@ export function SecureWorkspace() {
             onChange={async (e) => {
               const id = e.target.value;
               setProjectId(id);
+              setDecomposition(null);
+              setRequirementsText('');
+              setAiConsent(false);
               localStorage.setItem('ordly:api-project', id);
               setError('');
               try {
@@ -686,6 +714,164 @@ export function SecureWorkspace() {
               </article>
             </div>
           )}
+          {page === 'requirements' && isPM && (
+            <div className="secure-requirements">
+              <section className="secure-requirements-entry">
+                <h2>Project requirements</h2>
+                <p>
+                  Paste the requirements. Gemini will prepare an unassigned task draft for your
+                  review.
+                </p>
+                <label>
+                  Requirements
+                  <textarea
+                    value={requirementsText}
+                    onChange={(event) => setRequirementsText(event.target.value)}
+                    minLength={20}
+                    maxLength={20000}
+                    rows={8}
+                    placeholder="Describe what the project must deliver…"
+                  />
+                </label>
+                <label>
+                  Target completion date
+                  <input
+                    type="date"
+                    value={targetDate}
+                    onChange={(event) => setTargetDate(event.target.value)}
+                    required
+                  />
+                </label>
+                <label className="secure-ai-consent">
+                  <input
+                    type="checkbox"
+                    checked={aiConsent}
+                    onChange={(event) => setAiConsent(event.target.checked)}
+                  />
+                  I agree to send this requirements text to Google Gemini to generate a task draft.
+                </label>
+                <button
+                  disabled={busy || !aiConsent || requirementsText.trim().length < 20}
+                  onClick={async () => {
+                    setError('');
+                    setNotice('');
+                    setBusy(true);
+                    setDecomposition(null);
+                    try {
+                      setDecomposition(
+                        await api<DecompositionDraft>(
+                          `/projects/${projectId}/requirements/decompose`,
+                          token,
+                          {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              requirements_text: requirementsText,
+                              target_date: targetDate,
+                            }),
+                          },
+                        ),
+                      );
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : 'Could not generate tasks.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {busy ? 'Preparing task draft…' : 'Generate task draft'}
+                </button>
+              </section>
+              {decomposition && (
+                <section className="secure-requirements-draft">
+                  <h2>Review task draft</h2>
+                  <p>
+                    {decomposition.tasks.length} proposed unassigned tasks · estimated finish{' '}
+                    {decomposition.estimated_finish}
+                  </p>
+                  {decomposition.warning && (
+                    <p className="secure-error" role="status">
+                      {decomposition.warning}
+                    </p>
+                  )}
+                  <p className="secure-schedule-assumption">{decomposition.schedule_assumption}</p>
+                  <div className="secure-task-table-wrap">
+                    <table className="secure-task-table">
+                      <thead>
+                        <tr>
+                          <th>Order</th>
+                          <th>Task</th>
+                          <th>Effort</th>
+                          <th>Depends on</th>
+                          <th>Proposed due</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {decomposition.tasks.map((task) => (
+                          <tr key={task.key}>
+                            <td>{task.sequence}</td>
+                            <td>
+                              <strong>{task.title}</strong>
+                              <small>{task.description}</small>
+                            </td>
+                            <td>{task.effort_hours}h</td>
+                            <td>
+                              {task.dependencies.length
+                                ? task.dependencies
+                                    .map(
+                                      (key) =>
+                                        decomposition.tasks.find((item) => item.key === key)
+                                          ?.title || key,
+                                    )
+                                    .join(', ')
+                                : 'None'}
+                            </td>
+                            <td>{task.due_date}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="secure-draft-actions">
+                    <button
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        setError('');
+                        try {
+                          await api(`/projects/${projectId}/requirements/approve`, token, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              requirements_text: decomposition.requirements_text,
+                              target_date: decomposition.target_date,
+                              tasks: decomposition.tasks,
+                            }),
+                          });
+                          setNotice('PM-approved tasks were added to Work without assignees.');
+                          setDecomposition(null);
+                          await reloadTasks();
+                        } catch (e) {
+                          setError(
+                            e instanceof Error ? e.message : 'Could not approve these tasks.',
+                          );
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      {busy ? 'Saving…' : 'Approve and add tasks to Work'}
+                    </button>
+                    <button
+                      className="secure-quiet-button"
+                      disabled={busy}
+                      onClick={() => setDecomposition(null)}
+                    >
+                      Discard draft
+                    </button>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
           {page === 'work' && (
             <>
               <div className="secure-tasklist">
@@ -762,6 +948,7 @@ export function SecureWorkspace() {
                                     setTaskEdit({ ...taskEdit, assignee_id: e.target.value })
                                   }
                                 >
+                                  <option value="">Unassigned</option>
                                   {members
                                     .filter((member) => member.role === 'TEAM_MEMBER')
                                     .map((member) => (
@@ -833,7 +1020,11 @@ export function SecureWorkspace() {
                                         setEditingTaskId(task.id);
                                         setTaskEdit({
                                           title: task.title,
-                                          assignee_id: task.assignee_id || '',
+                                          assignee_id:
+                                            task.assignee_id ||
+                                            members.find((member) => member.role === 'TEAM_MEMBER')
+                                              ?.id ||
+                                            '',
                                           due_date: task.due_date || '',
                                         });
                                       }}
