@@ -1,0 +1,253 @@
+.secure-shell {
+  min-height: 100vh;
+  background: #f6f5f1;
+  color: #202522;
+  padding: 40px 24px;
+  font-family: 'DM Sans', sans-serif;
+}
+.secure-card,
+.secure-content {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+.secure-card {
+  max-width: 760px;
+  padding: 36px;
+  background: #fff;
+  border: 1px solid #e8e6df;
+  border-radius: 18px;
+  box-shadow: 0 12px 34px #2025220b;
+}
+.secure-kicker {
+  font:
+    500 12px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.11em;
+  color: #64816e;
+  text-transform: uppercase;
+}
+.secure-card h1,
+.secure-content h1 {
+  font:
+    italic 42px 'Newsreader',
+    serif;
+  font-weight: 400;
+  margin: 8px 0 12px;
+}
+.secure-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  margin-top: 26px;
+}
+.secure-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+.secure-form h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.secure-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.secure-form input,
+.secure-form textarea,
+.secure-top select,
+.secure-task select {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #d9d8d1;
+  border-radius: 9px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+.secure-form textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+.secure-form small {
+  font-weight: 400;
+  color: #73776f;
+}
+.secure-form button,
+.secure-top button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  background: #235c43;
+  color: #fff;
+  font:
+    600 14px 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+.secure-form button:disabled {
+  opacity: 0.6;
+}
+.secure-error {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #fff0ed;
+  color: #922f20;
+}
+.secure-notice {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #edf7ef;
+  color: #285b39;
+}
+.secure-top {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #deddd5;
+}
+.secure-brand {
+  font:
+    italic 32px 'Newsreader',
+    serif;
+  color: #235c43;
+  text-decoration: none;
+  margin-right: auto;
+}
+.secure-top span {
+  color: #656b64;
+}
+.secure-quiet {
+  background: transparent !important;
+  color: #235c43 !important;
+  border: 1px solid #d9d8d1 !important;
+}
+.secure-nav {
+  max-width: 1150px;
+  margin: 18px auto 34px;
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.secure-nav button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: transparent;
+  color: #555d56;
+  font:
+    500 14px 'DM Sans',
+    sans-serif;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.secure-nav button.active {
+  background: #e4eee6;
+  color: #235c43;
+}
+.secure-content {
+  max-width: 1050px;
+  padding: 8px 8px 60px;
+}
+.secure-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 28px 0;
+}
+.secure-stats article,
+.secure-task {
+  background: white;
+  border: 1px solid #e6e4dc;
+  border-radius: 12px;
+  padding: 20px;
+}
+.secure-stats strong,
+.secure-stats span {
+  display: block;
+}
+.secure-stats strong {
+  font:
+    italic 32px 'Newsreader',
+    serif;
+}
+.secure-stats span {
+  color: #686e67;
+  margin-top: 6px;
+}
+.secure-tasklist {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.secure-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.secure-task h2 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.secure-task p {
+  margin: 0 0 8px;
+  color: #545b54;
+}
+.secure-task small {
+  color: #73776f;
+}
+.secure-create-task {
+  max-width: 560px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e6e4dc;
+  border-radius: 12px;
+  margin-top: 28px;
+}
+.secure-create-task h2 {
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .secure-shell {
+    padding: 20px 14px;
+  }
+  .secure-card {
+    padding: 24px 18px;
+  }
+  .secure-columns {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .secure-card h1,
+  .secure-content h1 {
+    font-size: 35px;
+  }
+  .secure-top {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .secure-top select {
+    max-width: 48%;
+  }
+  .secure-top span {
+    display: none;
+  }
+  .secure-stats {
+    gap: 8px;
+  }
+  .secure-stats article {
+    padding: 13px;
+  }
+  .secure-task {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

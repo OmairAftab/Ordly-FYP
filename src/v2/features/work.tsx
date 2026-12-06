@@ -321,6 +321,7 @@ export function WorkPage() {
   const closed = project.status === 'CLOSED';
   const filtered = project.tasks.filter(
     (t) =>
+      (isPM || t.ownerId === actor?.id) &&
       `${t.title} ${t.id}`.toLowerCase().includes(search.toLowerCase()) &&
       (!owner || t.ownerId === owner) &&
       (!status || t.status === status) &&
@@ -707,76 +708,78 @@ export function WorkPage() {
       ) : (
         <div className="v2-grid-2">{filtered.map(card)}</div>
       )}
-      <Panel title="Delivery monitoring · recorded facts">
-        <p>
-          Original target {project.originalDeadline} · latest commitment {project.deadline} · ACTIVE{' '}
-          {active?.id || 'none'}. Mon–Fri capacity excludes confirmed leave and external
-          reservations.
-        </p>
-        <div className="v2-stack">
-          {project.tasks
-            .filter((t) => !t.group && t.status !== 'IMPLEMENTATION_COMPLETE')
-            .map((t) => {
-              const a = active?.assignments.find((a) => a.taskId === t.id);
-              const confirmations = state.audit
-                .filter(
-                  (a) =>
-                    a.projectId === project.id &&
-                    a.label.includes(t.id) &&
-                    /remaining|blocker|Resolve/i.test(a.label),
-                )
-                .map((a) => a.at);
-              const f = freshness(t, project.parameters.freshnessDays, today(), confirmations);
-              const eligible = project.members.filter(
-                (m) =>
-                  m.role === 'DEVELOPER' &&
-                  m.confirmed &&
-                  t.skills.every((s) => m.confirmedSkills.includes(s)) &&
-                  state.accounts.some((a) => a.id === m.accountId && a.active),
-              );
-              const m = eligible.find((m) => m.accountId === t.ownerId);
-              let available = 0;
-              if (a && m) {
-                let d = today();
-                for (let count = 0; d <= a.finish && count < 3660; count++) {
-                  if (
-                    ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay()) &&
-                    !m.leaves.some((l) => l.confirmed && l.from <= d && l.to >= d)
+      {isPM && (
+        <Panel title="Delivery monitoring · recorded facts">
+          <p>
+            Original target {project.originalDeadline} · latest commitment {project.deadline} ·
+            ACTIVE {active?.id || 'none'}. Mon–Fri capacity excludes confirmed leave and external
+            reservations.
+          </p>
+          <div className="v2-stack">
+            {project.tasks
+              .filter((t) => !t.group && t.status !== 'IMPLEMENTATION_COMPLETE')
+              .map((t) => {
+                const a = active?.assignments.find((a) => a.taskId === t.id);
+                const confirmations = state.audit
+                  .filter(
+                    (a) =>
+                      a.projectId === project.id &&
+                      a.label.includes(t.id) &&
+                      /remaining|blocker|Resolve/i.test(a.label),
                   )
-                    available += Math.max(0, m.capacity - m.reserved);
-                  const next = new Date(d + 'T12:00:00Z');
-                  next.setUTCDate(next.getUTCDate() + 1);
-                  d = next.toISOString().slice(0, 10);
+                  .map((a) => a.at);
+                const f = freshness(t, project.parameters.freshnessDays, today(), confirmations);
+                const eligible = project.members.filter(
+                  (m) =>
+                    m.role === 'DEVELOPER' &&
+                    m.confirmed &&
+                    t.skills.every((s) => m.confirmedSkills.includes(s)) &&
+                    state.accounts.some((a) => a.id === m.accountId && a.active),
+                );
+                const m = eligible.find((m) => m.accountId === t.ownerId);
+                let available = 0;
+                if (a && m) {
+                  let d = today();
+                  for (let count = 0; d <= a.finish && count < 3660; count++) {
+                    if (
+                      ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay()) &&
+                      !m.leaves.some((l) => l.confirmed && l.from <= d && l.to >= d)
+                    )
+                      available += Math.max(0, m.capacity - m.reserved);
+                    const next = new Date(d + 'T12:00:00Z');
+                    next.setUTCDate(next.getUTCDate() + 1);
+                    d = next.toISOString().slice(0, 10);
+                  }
                 }
-              }
-              const shortfall = a ? Math.max(0, t.remaining - available) : 0;
-              return (
-                <div className="v2-monitor-row" key={t.id}>
-                  <strong>{t.title}</strong> ·{' '}
-                  {f.missing ? 'Missing remaining effort' : `${t.remaining}h remaining`}
-                  {f.old ? ' · OLD work facts' : ''} · confirmed {f.last || 'never'}
-                  {a && a.finish < today() ? ' · Overdue against ACTIVE finish ' + a.finish : ''}
-                  {shortfall > 0
-                    ? ` · ${shortfall}h shortfall before ${a!.finish} (${available}h usable)`
-                    : ''}
-                  <p>
-                    Required skills: {t.skills.join(', ') || 'missing'} · eligible active
-                    Developers: {eligible.length} · waiting successors:{' '}
-                    {project.tasks
-                      .filter((x) => x.predecessorIds.includes(t.id))
-                      .map((x) => x.id)
-                      .join(', ') || 'none'}{' '}
-                    · OPEN blockers:{' '}
-                    {t.blockers
-                      .filter((b) => b.state === 'OPEN')
-                      .map((b) => `${b.id} (${b.readyDate || 'unknown readiness'})`)
-                      .join(', ') || 'none'}
-                  </p>
-                </div>
-              );
-            })}
-        </div>
-      </Panel>
+                const shortfall = a ? Math.max(0, t.remaining - available) : 0;
+                return (
+                  <div className="v2-monitor-row" key={t.id}>
+                    <strong>{t.title}</strong> ·{' '}
+                    {f.missing ? 'Missing remaining effort' : `${t.remaining}h remaining`}
+                    {f.old ? ' · OLD work facts' : ''} · confirmed {f.last || 'never'}
+                    {a && a.finish < today() ? ' · Overdue against ACTIVE finish ' + a.finish : ''}
+                    {shortfall > 0
+                      ? ` · ${shortfall}h shortfall before ${a!.finish} (${available}h usable)`
+                      : ''}
+                    <p>
+                      Required skills: {t.skills.join(', ') || 'missing'} · eligible active
+                      Developers: {eligible.length} · waiting successors:{' '}
+                      {project.tasks
+                        .filter((x) => x.predecessorIds.includes(t.id))
+                        .map((x) => x.id)
+                        .join(', ') || 'none'}{' '}
+                      · OPEN blockers:{' '}
+                      {t.blockers
+                        .filter((b) => b.state === 'OPEN')
+                        .map((b) => `${b.id} (${b.readyDate || 'unknown readiness'})`)
+                        .join(', ') || 'none'}
+                    </p>
+                  </div>
+                );
+              })}
+          </div>
+        </Panel>
+      )}
       {editing && (
         <TaskEditor key={editing.id} initial={editing} onClose={() => setEditing(null)} />
       )}

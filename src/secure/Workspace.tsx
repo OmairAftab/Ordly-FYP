@@ -1,0 +1,538 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+const API = 'http://127.0.0.1:8000';
+const TOKEN_KEY = 'ordly:api-token';
+type Project = { id: string; name: string; role: 'PM' | 'TEAM_MEMBER' };
+type Task = {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  due_date: string | null;
+  assignee_id: string | null;
+  required_skills: string[];
+};
+async function api<T>(path: string, token?: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API}${path}`, {
+    ...init,
+    headers: {
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init.headers,
+    },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || `Request failed (${response.status}).`);
+  return body as T;
+}
+
+export function SecureWorkspace() {
+  const loc = useLocation();
+  const navigate = useNavigate();
+  const tokenFromUrl = new URLSearchParams(loc.search).get('token') || '';
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectId, setProjectId] = useState(localStorage.getItem('ordly:api-project') || '');
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [invite, setInvite] = useState<{ email: string; project_name: string } | null>(null);
+  const [page, setPage] = useState('overview');
+  const [showNewProject, setShowNewProject] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const project = projects.find((p) => p.id === projectId) || projects[0];
+  const isPM = project?.role === 'PM';
+
+  async function loadWorkspace(accessToken: string, preferredProject = projectId) {
+    const next = await api<Project[]>('/projects', accessToken);
+    setProjects(next);
+    const selected = next.find((p) => p.id === preferredProject) || next[0];
+    if (selected) {
+      setProjectId(selected.id);
+      localStorage.setItem('ordly:api-project', selected.id);
+      const list = await api<Task[]>(`/projects/${selected.id}/tasks`, accessToken);
+      setTasks(list);
+    }
+  }
+  useEffect(() => {
+    if (loc.pathname !== '/invite/accept' || !tokenFromUrl) return;
+    api<{ email: string; project_name: string }>(`/invitations/${encodeURIComponent(tokenFromUrl)}`)
+      .then(setInvite)
+      .catch((e: Error) => setError(e.message));
+  }, [loc.pathname, tokenFromUrl]);
+  useEffect(() => {
+    if (!token || loc.pathname === '/invite/accept') return;
+    void Promise.resolve()
+      .then(() => loadWorkspace(token))
+      .catch((e: Error) => {
+        setError(e.message);
+        localStorage.removeItem(TOKEN_KEY);
+        setToken('');
+      });
+    // Session changes and project selection deliberately trigger explicit reloads below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, loc.pathname]);
+
+  async function submit<T = Record<string, unknown>>(
+    event: FormEvent<HTMLFormElement>,
+    path: string,
+    onSuccess: (x: T) => void,
+  ) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const payload: Record<string, FormDataEntryValue | number | string[]> = Object.fromEntries(
+        new FormData(event.currentTarget),
+      );
+      if (path.endsWith('/accept')) {
+        payload.experience_years = Number(payload.experience_years);
+        payload.skills = String(payload.skills)
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean);
+      }
+      const result = await api<T>(path, token || undefined, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      onSuccess(result);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The request failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function signedIn(result: { access_token: string; project_id?: string }) {
+    localStorage.setItem(TOKEN_KEY, result.access_token);
+    setToken(result.access_token);
+    if (result.project_id) {
+      localStorage.setItem('ordly:api-project', result.project_id);
+      setProjectId(result.project_id);
+    }
+    navigate('/secure');
+    setNotice('You are signed in.');
+  }
+
+  if (loc.pathname === '/invite/accept')
+    return (
+      <main className="secure-shell">
+        <section className="secure-card">
+          <p className="secure-kicker">ORDLY · PROJECT INVITATION</p>
+          <h1>Join your project</h1>
+          {!tokenFromUrl ? (
+            <p role="alert" className="secure-error">
+              This invitation link is missing its token. Ask the project manager to send a new
+              invite.
+            </p>
+          ) : invite ? (
+            <>
+              <p>
+                You were invited to <strong>{invite.project_name}</strong> as a team member. The
+                account will use <strong>{invite.email}</strong>.
+              </p>
+              <form
+                className="secure-form"
+                onSubmit={(e) =>
+                  submit(e, `/invitations/${encodeURIComponent(tokenFromUrl)}/accept`, signedIn)
+                }
+              >
+                <label>
+                  Your name
+                  <input name="name" autoComplete="name" required maxLength={160} />
+                </label>
+                <label>
+                  Designation
+                  <input
+                    name="designation"
+                    placeholder="Developer, tester, designer…"
+                    required
+                    maxLength={80}
+                  />
+                </label>
+                <label>
+                  Years of experience
+                  <input
+                    name="experience_years"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    required
+                  />
+                </label>
+                <label>
+                  Skills <small>Separate each skill with a comma</small>
+                  <input name="skills" required placeholder="PostgreSQL, React, Testing" />
+                </label>
+                <label>
+                  Create password
+                  <input
+                    name="password"
+                    type="password"
+                    minLength={12}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <small>At least 12 characters</small>
+                </label>
+                <button disabled={busy}>{busy ? 'Joining…' : 'Accept invitation'}</button>
+              </form>
+            </>
+          ) : !error ? (
+            <p>Checking your invitation…</p>
+          ) : null}
+          {error && (
+            <p role="alert" className="secure-error">
+              {error}
+            </p>
+          )}
+        </section>
+      </main>
+    );
+
+  if (!token || !projects.length)
+    return (
+      <main className="secure-shell">
+        <section className="secure-card">
+          <p className="secure-kicker">ORDLY · SECURE WORKSPACE</p>
+          <h1>Sign in</h1>
+          <p>
+            Use your project account. For a new local database, create the first project manager
+            account.
+          </p>
+          {error && (
+            <p role="alert" className="secure-error">
+              {error}
+            </p>
+          )}
+          <div className="secure-columns">
+            <form className="secure-form" onSubmit={(e) => submit(e, '/auth/login', signedIn)}>
+              <h2>Existing account</h2>
+              <label>
+                Email
+                <input name="email" type="email" autoComplete="email" required />
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autoComplete="current-password" required />
+              </label>
+              <button disabled={busy}>Sign in</button>
+            </form>
+            <form className="secure-form" onSubmit={(e) => submit(e, '/auth/bootstrap', signedIn)}>
+              <h2>First setup · PM</h2>
+              <label>
+                Your name
+                <input name="name" required maxLength={160} />
+              </label>
+              <label>
+                Email
+                <input name="email" type="email" required />
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" minLength={12} required />
+                <small>At least 12 characters</small>
+              </label>
+              <label>
+                Project name
+                <input name="project_name" required maxLength={160} />
+              </label>
+              <label>
+                Description
+                <textarea name="project_description" maxLength={2000} />
+              </label>
+              <label>
+                Start date
+                <input
+                  name="start_date"
+                  type="date"
+                  defaultValue={new Date().toISOString().slice(0, 10)}
+                  required
+                />
+              </label>
+              <button disabled={busy}>Create PM account and project</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    );
+
+  const reloadTasks = async () => {
+    try {
+      setTasks(await api<Task[]>(`/projects/${projectId}/tasks`, token));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load tasks.');
+    }
+  };
+  async function changeStatus(task: Task, status: string) {
+    setError('');
+    try {
+      await api(`/tasks/${task.id}/status?new_status=${status}`, token, { method: 'PATCH' });
+      await reloadTasks();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update task.');
+    }
+  }
+  return (
+    <main className="secure-shell secure-app">
+      <header className="secure-top">
+        <a href="/secure" className="secure-brand">
+          ordly.
+        </a>
+        <select
+          aria-label="Selected project"
+          value={project?.id || ''}
+          onChange={async (e) => {
+            const id = e.target.value;
+            setProjectId(id);
+            localStorage.setItem('ordly:api-project', id);
+            setError('');
+            try {
+              setTasks(await api<Task[]>(`/projects/${id}/tasks`, token));
+            } catch (x) {
+              setError(x instanceof Error ? x.message : 'Could not load project.');
+            }
+          }}
+        >
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <span>{isPM ? 'Project manager' : 'Team member'}</span>
+        {isPM && (
+          <button className="secure-quiet" onClick={() => setShowNewProject(!showNewProject)}>
+            {showNewProject ? 'Cancel' : 'New project'}
+          </button>
+        )}
+        <button
+          className="secure-quiet"
+          onClick={() => {
+            localStorage.removeItem(TOKEN_KEY);
+            setToken('');
+            setProjects([]);
+          }}
+        >
+          Sign out
+        </button>
+      </header>
+      <nav className="secure-nav">
+        {(isPM
+          ? [
+              'overview',
+              'requirements',
+              'work',
+              'changes',
+              'recovery',
+              'team',
+              'decisions',
+              'settings',
+            ]
+          : ['overview', 'work']
+        ).map((x) => (
+          <button key={x} className={page === x ? 'active' : ''} onClick={() => setPage(x)}>
+            {x[0].toUpperCase() + x.slice(1)}
+          </button>
+        ))}
+      </nav>
+      <section className="secure-content">
+        <p className="secure-kicker">{project?.name}</p>
+        <h1>
+          {page === 'overview'
+            ? 'Project overview'
+            : page === 'work'
+              ? 'Work'
+              : page === 'team'
+                ? 'People & invitations'
+                : page[0].toUpperCase() + page.slice(1)}
+        </h1>
+        {error && (
+          <p role="alert" className="secure-error">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="secure-notice">
+            {notice}
+          </p>
+        )}
+        {showNewProject && isPM && (
+          <form
+            className="secure-form secure-create-task"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setError('');
+              const form = event.currentTarget;
+              const values = Object.fromEntries(new FormData(form));
+              try {
+                const created = await api<{ id: string }>(`/projects`, token, {
+                  method: 'POST',
+                  body: JSON.stringify(values),
+                });
+                await loadWorkspace(token, created.id);
+                setShowNewProject(false);
+                setNotice('Project created.');
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'Could not create project.');
+              }
+            }}
+          >
+            <h2>Create a project</h2>
+            <label>
+              Project name
+              <input name="name" required maxLength={160} />
+            </label>
+            <label>
+              Description
+              <textarea name="description" maxLength={2000} />
+            </label>
+            <label>
+              Start date
+              <input
+                name="start_date"
+                type="date"
+                defaultValue={new Date().toISOString().slice(0, 10)}
+                required
+              />
+            </label>
+            <button>Create project</button>
+          </form>
+        )}
+        {page === 'overview' && (
+          <div className="secure-stats">
+            <article>
+              <strong>{tasks.length}</strong>
+              <span>{isPM ? 'project tasks' : 'tasks assigned to you'}</span>
+            </article>
+            <article>
+              <strong>{tasks.filter((t) => t.status === 'DONE').length}</strong>
+              <span>completed</span>
+            </article>
+            <article>
+              <strong>{tasks.filter((t) => t.status !== 'DONE').length}</strong>
+              <span>in progress or to do</span>
+            </article>
+          </div>
+        )}
+        {page === 'work' && (
+          <>
+            <div className="secure-tasklist">
+              {tasks.length ? (
+                tasks.map((t) => (
+                  <article className="secure-task" key={t.id}>
+                    <div>
+                      <h2>{t.title}</h2>
+                      <p>{t.description}</p>
+                      <small>
+                        {t.priority} · {t.due_date || 'No due date'}
+                        {t.required_skills.length
+                          ? ` · Skills: ${t.required_skills.join(', ')}`
+                          : ''}
+                      </small>
+                    </div>
+                    <select
+                      aria-label={`Status for ${t.title}`}
+                      value={t.status}
+                      onChange={(e) => changeStatus(t, e.target.value)}
+                    >
+                      <option value="TODO">To do</option>
+                      <option value="IN_PROGRESS">In progress</option>
+                      <option value="DONE">Done</option>
+                      <option value="BLOCKED">Blocked</option>
+                    </select>
+                  </article>
+                ))
+              ) : (
+                <p>No tasks are assigned to you yet.</p>
+              )}
+            </div>
+            {isPM && (
+              <form
+                className="secure-form secure-create-task"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setError('');
+                  const data = Object.fromEntries(new FormData(e.currentTarget));
+                  try {
+                    await api(`/projects/${projectId}/tasks`, token, {
+                      method: 'POST',
+                      body: JSON.stringify({
+                        ...data,
+                        required_skills: String(data.required_skills || '')
+                          .split(',')
+                          .map((x) => x.trim())
+                          .filter(Boolean),
+                        assignee_id: data.assignee_id || null,
+                        due_date: data.due_date || null,
+                      }),
+                    });
+                    e.currentTarget.reset();
+                    await reloadTasks();
+                  } catch (x) {
+                    setError(x instanceof Error ? x.message : 'Could not create task.');
+                  }
+                }}
+              >
+                <h2>Add task</h2>
+                <label>
+                  Task title
+                  <input name="title" required maxLength={240} />
+                </label>
+                <label>
+                  Description
+                  <textarea name="description" />
+                </label>
+                <label>
+                  Assignee user ID (optional)
+                  <input name="assignee_id" />
+                </label>
+                <label>
+                  Required skills
+                  <input name="required_skills" placeholder="React, PostgreSQL" />
+                </label>
+                <label>
+                  Due date
+                  <input name="due_date" type="date" />
+                </label>
+                <button>Create task</button>
+              </form>
+            )}
+          </>
+        )}
+        {page === 'team' && isPM && (
+          <form
+            className="secure-form"
+            onSubmit={async (e) => {
+              const el = e.currentTarget;
+              await submit(e, `/projects/${projectId}/invitations`, () => {
+                el.reset();
+                setNotice('Invitation sent by email.');
+              });
+            }}
+          >
+            <h2>Invite a team member</h2>
+            <p>
+              The recipient gets a one time project invitation link by email and fills out their
+              profile there.
+            </p>
+            <label>
+              Email address
+              <input name="email" type="email" autoComplete="off" required />
+            </label>
+            <button disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</button>
+          </form>
+        )}
+        {!['overview', 'work', 'team'].includes(page) && (
+          <p>
+            This section is visible to the project manager. Its API workflows are not connected yet.
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}

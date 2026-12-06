@@ -69,7 +69,6 @@ const groups = [
     ],
   },
 ];
-const pages = groups.flatMap((g) => g.items);
 function Overview() {
   const { state, project: p, isPM, actor } = useApp();
   const leaves = p.tasks.filter((t) => !t.group);
@@ -182,7 +181,7 @@ function Overview() {
         <div className="v2-stack">
           <Panel title="Along the way">
             {state.audit
-              .filter((x) => x.projectId === p.id)
+              .filter((x) => x.projectId === p.id && (isPM || x.actorId === actor?.id))
               .slice(0, 4)
               .map((x) => (
                 <div className="v2-activity" key={x.id}>
@@ -195,9 +194,11 @@ function Overview() {
                   </div>
                 </div>
               ))}
-            <Link to="/decisions" className="v2-text-link">
-              Read the decision trail <ArrowRight size={14} />
-            </Link>
+            {isPM && (
+              <Link to="/decisions" className="v2-text-link">
+                Read the decision trail <ArrowRight size={14} />
+              </Link>
+            )}
           </Panel>
         </div>
       </div>
@@ -210,6 +211,7 @@ export function AppV2() {
     project,
     actor,
     membership,
+    isPM,
     persisted,
     notice,
     selectProject,
@@ -254,11 +256,20 @@ export function AppV2() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
   const allowed = Boolean(actor?.active && membership);
-  const current = pages.find((x) => location.pathname.startsWith(x.path));
+  const visibleGroups = isPM
+    ? groups
+    : [
+        {
+          title: 'MY WORK',
+          items: groups[0].items.filter((item) => ['/overview', '/work'].includes(item.path)),
+        },
+      ];
+  const visiblePages = visibleGroups.flatMap((group) => group.items);
+  const current = visiblePages.find((x) => location.pathname.startsWith(x.path));
   const unread = state.notifications.filter(
     (n) => n.recipientId === actor?.id && !n.read && n.projectId === project.id,
   );
-  const matches = pages.filter((p) => p.label.toLowerCase().includes(query.toLowerCase()));
+  const matches = visiblePages.filter((p) => p.label.toLowerCase().includes(query.toLowerCase()));
   return (
     <div className="v2-app">
       <a className="skip-link" href="#v2-main">
@@ -313,7 +324,7 @@ export function AppV2() {
           <kbd>⌘ K</kbd>
         </button>
         <nav aria-label="Main navigation">
-          {groups.map((g) => (
+          {visibleGroups.map((g) => (
             <div className="v2-nav-group" key={g.title}>
               <div className="v2-nav-label">{g.title}</div>
               {g.items.map((n) => (
@@ -347,9 +358,11 @@ export function AppV2() {
             <span>A calmer kind of progress.</span>
           </div>
           <div className="v2-inline v2-between">
-            <Link to="/account" onClick={() => setMobile(false)} className="v2-side-account">
-              <UserRound size={16} /> Account & invitations
-            </Link>
+            {isPM && (
+              <Link to="/account" onClick={() => setMobile(false)} className="v2-side-account">
+                <UserRound size={16} /> Account & invitations
+              </Link>
+            )}
             <button
               className="v2-icon-button"
               aria-label={theme === 'paper' ? 'Switch to rain theme' : 'Switch to paper theme'}
@@ -381,6 +394,9 @@ export function AppV2() {
             </span>
           </div>
           <div className="v2-top-actions">
+            <Link className="v2-text-link" to="/secure">
+              Secure workspace <ArrowUpRight size={12} />
+            </Link>
             <button className="v2-preview-pill" onClick={() => setHelp(true)}>
               <span /> UI PREVIEW
             </button>
@@ -392,27 +408,29 @@ export function AppV2() {
               <Bell size={18} />
               {unread.length > 0 && <i className="v2-unread" />}
             </button>
-            <label className="v2-persona">
-              <span>Preview identity</span>
-              <select
-                aria-label="Preview identity"
-                value={actor?.id ?? ''}
-                onChange={(e) => {
-                  switchActor(e.target.value || null);
-                  setMobile(false);
-                }}
-              >
-                <option value="">Signed out</option>
-                {state.accounts
-                  .filter((a) => a.active)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                      {a.operator ? ' · operator' : ''}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            {isPM && (
+              <label className="v2-persona">
+                <span>Preview identity</span>
+                <select
+                  aria-label="Preview identity"
+                  value={actor?.id ?? ''}
+                  onChange={(e) => {
+                    switchActor(e.target.value || null);
+                    setMobile(false);
+                  }}
+                >
+                  <option value="">Signed out</option>
+                  {state.accounts
+                    .filter((a) => a.active)
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                        {a.operator ? ' · operator' : ''}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
           </div>
         </header>
         <main id="v2-main" className="v2-main" key={`${state.actorId}:${state.selectedProjectId}`}>
@@ -457,26 +475,37 @@ export function AppV2() {
                 path="/"
                 element={<Navigate replace to={allowed ? '/overview' : '/account'} />}
               />
-              <Route path="/account" element={<AccountsPage />} />
+              <Route
+                path="/account"
+                element={isPM ? <AccountsPage /> : <Navigate replace to="/overview" />}
+              />
               {allowed ? (
-                <>
-                  <Route path="/overview" element={<Overview />} />
-                  <Route path="/requirements" element={<ScopePage />} />
-                  <Route path="/work" element={<WorkPage />} />
-                  <Route path="/changes" element={<ChangesPage />} />
-                  <Route path="/recovery" element={<RecoveryPage />} />
-                  <Route path="/team" element={<TeamPage />} />
-                  <Route path="/decisions" element={<DecisionsPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route
-                    path="*"
-                    element={
-                      <Empty title="This page is not in the workspace">
-                        <Link to="/overview">Back to overview</Link>
-                      </Empty>
-                    }
-                  />
-                </>
+                isPM ? (
+                  <>
+                    <Route path="/overview" element={<Overview />} />
+                    <Route path="/requirements" element={<ScopePage />} />
+                    <Route path="/work" element={<WorkPage />} />
+                    <Route path="/changes" element={<ChangesPage />} />
+                    <Route path="/recovery" element={<RecoveryPage />} />
+                    <Route path="/team" element={<TeamPage />} />
+                    <Route path="/decisions" element={<DecisionsPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route
+                      path="*"
+                      element={
+                        <Empty title="This page is not in the workspace">
+                          <Link to="/overview">Back to overview</Link>
+                        </Empty>
+                      }
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Route path="/overview" element={<Overview />} />
+                    <Route path="/work" element={<WorkPage />} />
+                    <Route path="*" element={<Navigate replace to="/overview" />} />
+                  </>
+                )
               ) : (
                 <Route
                   path="*"
@@ -540,9 +569,7 @@ export function AppV2() {
                 <ArrowRight size={15} />
               </Link>
             ))}
-            {!matches.length && (
-              <Empty title="No matching page">Try work, acceptance, people or reports.</Empty>
-            )}
+            {!matches.length && <Empty title="No matching page">Try overview or work.</Empty>}
           </div>
         </Modal>
       )}
