@@ -195,6 +195,16 @@ class AcceptInviteIn(BaseModel):
     password: str = Field(min_length=12, max_length=200)
 
 
+class ProfileUpdateIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=160)
+    designation: str | None = Field(default=None, min_length=1, max_length=80)
+    experience_years: StrictInt | None = Field(default=None, ge=0, le=100)
+
+
+class ProjectSkillsUpdateIn(BaseModel):
+    skills: list[str] = Field(max_length=80)
+
+
 class TaskOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -532,6 +542,61 @@ def me(user: Annotated[User, Depends(auth_user)]):
     return {"id": user.id, "email": user.email, "name": user.full_name, "designation": user.designation, "experience_years": user.experience_years}
 
 
+@app.patch("/auth/me/profile")
+def update_profile(payload: ProfileUpdateIn, user: Annotated[User, Depends(auth_user)], db: Db):
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Enter at least one profile field to update.")
+    for field, value in changes.items():
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                raise HTTPException(status_code=422, detail=f"{field.replace('_', ' ').title()} cannot be empty.")
+        setattr(user, "full_name" if field == "name" else field, value)
+    db.commit()
+    db.refresh(user)
+    return {"id": user.id, "email": user.email, "name": user.full_name, "designation": user.designation, "experience_years": user.experience_years}
+
+
+@app.get("/projects/{project_id}/profile")
+def get_project_profile(project_id: str, user: Annotated[User, Depends(auth_user)], db: Db):
+    member = membership(db, project_id, user)
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.full_name,
+        "designation": user.designation,
+        "experience_years": user.experience_years,
+        "skills": member.skills or [],
+        "role": member.role,
+    }
+
+
+@app.patch("/projects/{project_id}/profile/skills")
+def update_project_skills(
+    project_id: str,
+    payload: ProjectSkillsUpdateIn,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    member = membership(db, project_id, user)
+    cleaned = []
+    seen = set()
+    for raw_skill in payload.skills:
+        skill = raw_skill.strip()
+        if not skill:
+            continue
+        if len(skill) > 80:
+            raise HTTPException(status_code=422, detail="Each skill must be 80 characters or fewer.")
+        normalized = skill.casefold()
+        if normalized not in seen:
+            cleaned.append(skill)
+            seen.add(normalized)
+    member.skills = cleaned
+    db.commit()
+    return {"skills": cleaned}
+
+
 @app.get("/projects")
 def list_projects(user: Annotated[User, Depends(auth_user)], db: Db):
     rows = db.execute(select(Project, Membership.role).join(Membership).where(Membership.user_id == user.id)).all()
@@ -635,6 +700,136 @@ def list_tasks(project_id: str, user: Annotated[User, Depends(auth_user)], db: D
     if m.role != "PM":
         query = query.where(Task.assignee_id == user.id)
     return db.scalars(query.order_by(Task.sort_order, Task.due_date, Task.title)).all()
+
+
+def plan_task_assignments(db: Session, project_id: str) -> dict:
+    member_rows = db.execute(
+        select(User, Membership)
+        .join(Membership, Membership.user_id == User.id)
+        .where(Membership.project_id == project_id, Membership.role == "TEAM_MEMBER")
+        .order_by(User.full_name, User.id)
+    ).all()
+    members = [
+        {
+            "id": user.id,
+            "name": user.full_name,
+            "skills": {
+                str(skill).strip().casefold()
+                for skill in (membership_row.skills or [])
+                if str(skill).strip()
+            },
+        }
+        for user, membership_row in member_rows
+    ]
+    project_tasks = db.scalars(
+        select(Task)
+        .where(Task.project_id == project_id)
+        .order_by(Task.sort_order, Task.due_date, Task.title, Task.id)
+    ).all()
+    open_statuses = {"TODO", "IN_PROGRESS", "BLOCKED"}
+    workload_hours = {member["id"]: 0 for member in members}
+    workload_count = {member["id"]: 0 for member in members}
+    for task in project_tasks:
+        if task.assignee_id in workload_hours and task.status in open_statuses:
+            workload_hours[task.assignee_id] += max(task.effort_hours or 0, 0)
+            workload_count[task.assignee_id] += 1
+
+    proposed = []
+    already_assigned = 0
+    for task in project_tasks:
+        if task.assignee_id:
+            already_assigned += 1
+            continue
+        required = list(dict.fromkeys(
+            str(skill).strip()
+            for skill in (task.required_skills or [])
+            if str(skill).strip()
+        ))
+        if not required:
+            proposed.append({
+                "task_id": task.id,
+                "title": task.title,
+                "effort_hours": task.effort_hours or 0,
+                "required_skills": [],
+                "assignee_id": None,
+                "assignee_name": None,
+                "reason": "No required skills are recorded for this task.",
+            })
+            continue
+        normalized_required = {skill.casefold() for skill in required}
+        qualified = [member for member in members if normalized_required.issubset(member["skills"])]
+        if not qualified:
+            proposed.append({
+                "task_id": task.id,
+                "title": task.title,
+                "effort_hours": task.effort_hours or 0,
+                "required_skills": required,
+                "assignee_id": None,
+                "assignee_name": None,
+                "reason": "No project member has every required skill.",
+            })
+            continue
+        selected = min(
+            qualified,
+            key=lambda member: (
+                workload_hours[member["id"]],
+                workload_count[member["id"]],
+                member["name"].casefold(),
+                member["id"],
+            ),
+        )
+        proposed.append({
+            "task_id": task.id,
+            "title": task.title,
+            "effort_hours": task.effort_hours or 0,
+            "required_skills": required,
+            "assignee_id": selected["id"],
+            "assignee_name": selected["name"],
+            "reason": "All required skills match; selected by lowest open workload.",
+        })
+        workload_hours[selected["id"]] += max(task.effort_hours or 0, 0)
+        workload_count[selected["id"]] += 1
+
+    planned = sum(1 for item in proposed if item["assignee_id"])
+    return {
+        "assignments": proposed,
+        "planned_count": planned,
+        "unassigned_count": len(proposed) - planned,
+        "already_assigned_count": already_assigned,
+    }
+
+
+@app.get("/projects/{project_id}/tasks/assignment-preview")
+def preview_task_assignments(
+    project_id: str,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    require_pm(db, project_id, user)
+    return plan_task_assignments(db, project_id)
+
+
+@app.post("/projects/{project_id}/tasks/assign")
+def apply_task_assignments(
+    project_id: str,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    require_pm(db, project_id, user)
+    plan = plan_task_assignments(db, project_id)
+    assignments = {item["task_id"]: item["assignee_id"] for item in plan["assignments"] if item["assignee_id"]}
+    if assignments:
+        task_rows = db.scalars(select(Task).where(Task.project_id == project_id, Task.id.in_(assignments))).all()
+        for task in task_rows:
+            # Keep already assigned work untouched if it changed after preview.
+            if task.assignee_id is None:
+                task.assignee_id = assignments[task.id]
+        db.commit()
+    return {
+        "assigned_count": len(assignments),
+        "unassigned_count": plan["unassigned_count"],
+        "already_assigned_count": plan["already_assigned_count"],
+    }
 
 
 @app.post("/projects/{project_id}/requirements/decompose")

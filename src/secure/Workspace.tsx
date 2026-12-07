@@ -5,6 +5,15 @@ import { Pencil, Trash2, X, Check } from 'lucide-react';
 const API = 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'ordly:api-token';
 type Project = { id: string; name: string; role: 'PM' | 'TEAM_MEMBER' };
+type AccountProfile = {
+  id: string;
+  email: string;
+  name: string;
+  designation: string;
+  experience_years: number;
+  skills: string[];
+  role: 'PM' | 'TEAM_MEMBER';
+};
 type ProjectMember = {
   id: string;
   name: string;
@@ -24,6 +33,20 @@ type Task = {
   due_date: string | null;
   assignee_id: string | null;
   required_skills: string[];
+};
+type AssignmentPlan = {
+  assignments: Array<{
+    task_id: string;
+    title: string;
+    effort_hours: number;
+    required_skills: string[];
+    assignee_id: string | null;
+    assignee_name: string | null;
+    reason: string;
+  }>;
+  planned_count: number;
+  unassigned_count: number;
+  already_assigned_count: number;
 };
 type DecompositionDraft = {
   requirements_text: string;
@@ -64,6 +87,7 @@ export function SecureWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState(localStorage.getItem('ordly:api-project') || '');
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [assignmentPlan, setAssignmentPlan] = useState<AssignmentPlan | null>(null);
   const [requirementsText, setRequirementsText] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
     const target = new Date();
@@ -73,6 +97,9 @@ export function SecureWorkspace() {
   const [decomposition, setDecomposition] = useState<DecompositionDraft | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [members, setMembers] = useState<ProjectMember[]>([]);
+  const [profile, setProfile] = useState<AccountProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSkills, setProfileSkills] = useState('');
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [invite, setInvite] = useState<{ email: string; project_name: string } | null>(null);
   const [page, setPage] = useState('overview');
@@ -120,6 +147,25 @@ export function SecureWorkspace() {
       .then(setMembers)
       .catch((e: Error) => setError(e.message));
   }, [token, isPM, page, projectId]);
+  useEffect(() => {
+    if (!token || page !== 'profile' || !projectId) return;
+    let active = true;
+    api<AccountProfile>(`/projects/${projectId}/profile`, token)
+      .then((data) => {
+        if (!active) return;
+        setProfile(data);
+        setProfileSkills(data.skills.join(', '));
+      })
+      .catch((e: Error) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, page, projectId]);
 
   async function submit<T = Record<string, unknown>>(
     event: FormEvent<HTMLFormElement>,
@@ -513,6 +559,9 @@ export function SecureWorkspace() {
               const id = e.target.value;
               setProjectId(id);
               setDecomposition(null);
+              setAssignmentPlan(null);
+              setProfile(null);
+              if (page === 'profile') setProfileLoading(true);
               setRequirementsText('');
               setAiConsent(false);
               localStorage.setItem('ordly:api-project', id);
@@ -575,6 +624,18 @@ export function SecureWorkspace() {
           <div className="secure-preview-note">A calmer kind of progress.</div>
           <span>{isPM ? 'Project manager' : 'Team member'}</span>
           <button
+            type="button"
+            className={page === 'profile' ? 'active' : ''}
+            onClick={() => {
+              if (page === 'profile') return;
+              setProfile(null);
+              setProfileLoading(true);
+              setPage('profile');
+            }}
+          >
+            My profile
+          </button>
+          <button
             onClick={() => {
               localStorage.removeItem(TOKEN_KEY);
               localStorage.removeItem('ordly:api-project');
@@ -623,6 +684,115 @@ export function SecureWorkspace() {
             <p role="status" className="secure-notice">
               {notice}
             </p>
+          )}
+          {page === 'profile' && (
+            <div className="secure-profile-grid">
+              {profileLoading && !profile && <p>Loading your profile…</p>}
+              {profile && (
+                <>
+                  <form
+                    className="secure-profile-card"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      setBusy(true);
+                      setError('');
+                      setNotice('');
+                      const data = new FormData(event.currentTarget);
+                      try {
+                        const updated = await api<Omit<AccountProfile, 'skills' | 'role'>>(
+                          '/auth/me/profile',
+                          token,
+                          {
+                            method: 'PATCH',
+                            body: JSON.stringify({
+                              name: String(data.get('name') || ''),
+                              designation: String(data.get('designation') || ''),
+                              experience_years: Number(data.get('experience_years')),
+                            }),
+                          },
+                        );
+                        setProfile({ ...profile, ...updated });
+                        setNotice('Your account profile was updated.');
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : 'Could not update your profile.');
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <h2>Account details</h2>
+                    <p>These details are shared across your projects.</p>
+                    <label>
+                      Name
+                      <input name="name" required minLength={1} maxLength={160} value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
+                    </label>
+                    <label>
+                      Sign-in email
+                      <input value={profile.email} readOnly />
+                    </label>
+                    <label>
+                      Designation
+                      <input name="designation" required minLength={1} maxLength={80} value={profile.designation} onChange={(e) => setProfile({ ...profile, designation: e.target.value })} />
+                    </label>
+                    <label>
+                      Years of experience
+                      <input name="experience_years" type="number" min={0} max={100} step={1} required value={profile.experience_years} onChange={(e) => setProfile({ ...profile, experience_years: Number(e.target.value) })} />
+                    </label>
+                    <button type="submit" disabled={busy}>
+                      {busy ? 'Saving…' : 'Save account details'}
+                    </button>
+                  </form>
+                  <form
+                    className="secure-profile-card"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      setBusy(true);
+                      setError('');
+                      setNotice('');
+                      const skills = profileSkills
+                        .split(',')
+                        .map((skill) => skill.trim())
+                        .filter(Boolean);
+                      try {
+                        const result = await api<{ skills: string[] }>(
+                          `/projects/${projectId}/profile/skills`,
+                          token,
+                          { method: 'PATCH', body: JSON.stringify({ skills }) },
+                        );
+                        setProfile({ ...profile, skills: result.skills });
+                        setProfileSkills(result.skills.join(', '));
+                        setNotice('Your skills for this project were updated.');
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : 'Could not update your skills.');
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <h2>{isPM ? 'Project skills' : 'Skills for this project'}</h2>
+                    <p>
+                      {isPM
+                        ? 'Optional expertise for your project profile.'
+                        : 'These skills are used when the PM assigns tasks automatically.'}
+                    </p>
+                    <label>
+                      Skills
+                      <textarea
+                        value={profileSkills}
+                        onChange={(event) => setProfileSkills(event.target.value)}
+                        maxLength={4000}
+                        rows={5}
+                        placeholder="React, PostgreSQL, UI testing"
+                      />
+                    </label>
+                    <small>Separate skills with commas. You can leave this empty.</small>
+                    <button type="submit" disabled={busy}>
+                      {busy ? 'Saving…' : 'Save project skills'}
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
           )}
           {page === 'team' && isPM && (
             <>
@@ -874,6 +1044,112 @@ export function SecureWorkspace() {
           )}
           {page === 'work' && (
             <>
+              {isPM && (
+                <section className="secure-assignment-panel">
+                  <div className="secure-assignment-heading">
+                    <div>
+                      <h2>Skill-based assignment</h2>
+                      <p>Match unassigned tasks to members who have every required skill.</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        setError('');
+                        setAssignmentPlan(null);
+                        try {
+                          setAssignmentPlan(
+                            await api<AssignmentPlan>(
+                              `/projects/${projectId}/tasks/assignment-preview`,
+                              token,
+                            ),
+                          );
+                        } catch (e) {
+                          setError(e instanceof Error ? e.message : 'Could not plan assignments.');
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      {busy ? 'Checking skills…' : 'Assign tasks'}
+                    </button>
+                  </div>
+                  {assignmentPlan && (
+                    <div className="secure-assignment-review">
+                      <p>
+                        {assignmentPlan.planned_count} proposed · {assignmentPlan.unassigned_count}{' '}
+                        staying unassigned · {assignmentPlan.already_assigned_count} existing
+                        assignments unchanged
+                      </p>
+                      {assignmentPlan.assignments.length ? (
+                        <div className="secure-task-table-wrap">
+                          <table className="secure-task-table">
+                            <thead>
+                              <tr>
+                                <th>Task</th>
+                                <th>Required skills</th>
+                                <th>Proposed member</th>
+                                <th>Reason</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {assignmentPlan.assignments.map((item) => (
+                                <tr key={item.task_id}>
+                                  <td>{item.title}</td>
+                                  <td>{item.required_skills.join(', ') || 'Not specified'}</td>
+                                  <td>{item.assignee_name || 'Unassigned'}</td>
+                                  <td>{item.reason}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <p>No unassigned tasks need skill-based assignment.</p>
+                      )}
+                      <div className="secure-draft-actions">
+                        <button
+                          type="button"
+                          disabled={busy || assignmentPlan.planned_count === 0}
+                          onClick={async () => {
+                            setBusy(true);
+                            setError('');
+                            try {
+                              const result = await api<{
+                                assigned_count: number;
+                                unassigned_count: number;
+                                already_assigned_count: number;
+                              }>(`/projects/${projectId}/tasks/assign`, token, {
+                                method: 'POST',
+                              });
+                              setNotice(
+                                `${result.assigned_count} tasks assigned. ${result.unassigned_count} remain unassigned because no complete skill match was found.`,
+                              );
+                              setAssignmentPlan(null);
+                              await reloadTasks();
+                            } catch (e) {
+                              setError(e instanceof Error ? e.message : 'Could not assign tasks.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          {busy ? 'Applying…' : 'Confirm assignments'}
+                        </button>
+                        <button
+                          type="button"
+                          className="secure-quiet-button"
+                          disabled={busy}
+                          onClick={() => setAssignmentPlan(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
               <div className="secure-tasklist">
                 {tasks.length ? (
                   tasks.map((t) => (

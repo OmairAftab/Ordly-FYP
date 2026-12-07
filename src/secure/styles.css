@@ -160,6 +160,76 @@
   border-radius: 2px;
   cursor: pointer;
 }
+.secure-preview-footer button.active {
+  background: #3c4b3b;
+  border-color: #7c9271;
+  color: #f3f2e7;
+}
+.secure-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1040px;
+  margin-top: 22px;
+}
+.secure-profile-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid #dedbd1;
+  background: #fff;
+}
+.secure-profile-card h2 {
+  margin: 0;
+  color: #27352b;
+  font-size: 18px;
+}
+.secure-profile-card > p,
+.secure-profile-card > small {
+  margin: -8px 0 2px;
+  color: #697168;
+  font-size: 13px;
+}
+.secure-profile-card label {
+  display: grid;
+  gap: 6px;
+  color: #374239;
+  font-size: 13px;
+  font-weight: 600;
+}
+.secure-profile-card input,
+.secure-profile-card textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid #cfd5cb;
+  border-radius: 3px;
+  background: #fff;
+  color: #333b35;
+  font: 14px 'DM Sans', sans-serif;
+}
+.secure-profile-card input[readonly] {
+  background: #f3f3ee;
+  color: #687067;
+}
+.secure-profile-card textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.secure-profile-card > button {
+  justify-self: start;
+  padding: 10px 14px;
+  border: 1px solid #536a53;
+  border-radius: 3px;
+  background: #405b45;
+  color: #fff;
+  font: 600 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.secure-profile-card > button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
 .secure-preview-main {
   margin-left: 244px;
   min-width: 0;
@@ -404,6 +474,52 @@
   border: 1px solid #dedbd1;
   background: #fff;
 }
+.secure-assignment-panel {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid #d9ded4;
+  background: #fff;
+}
+.secure-assignment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.secure-assignment-heading h2 {
+  margin: 0;
+  color: #27352b;
+  font-size: 17px;
+}
+.secure-assignment-heading p,
+.secure-assignment-review > p {
+  margin: 6px 0 0;
+  color: #667066;
+  font-size: 13px;
+}
+.secure-assignment-heading button {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border: 1px solid #536a53;
+  border-radius: 3px;
+  background: #405b45;
+  color: #fff;
+  font: 600 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.secure-assignment-heading button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.secure-assignment-review .secure-task-table-wrap {
+  margin: 14px 0;
+}
+.secure-assignment-review .secure-draft-actions {
+  margin-top: 14px;
+}
+.secure-assignment-review td {
+  min-width: 130px;
+}
 .secure-task-table {
   width: 100%;
   border-collapse: collapse;
@@ -639,6 +755,13 @@
   cursor: not-allowed;
 }
 @media (max-width: 680px) {
+  .secure-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .secure-assignment-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
   .secure-shell {
     padding: 20px 14px;
   }
