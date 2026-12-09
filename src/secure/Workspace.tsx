@@ -4,6 +4,19 @@ import { Pencil, Trash2, X, Check } from 'lucide-react';
 
 const API = 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'ordly:api-token';
+const PAGE_LABELS: Record<string, string> = {
+  overview: 'Overview',
+  requirements: 'Requirements',
+  work: 'Work',
+  changes: 'Changes',
+  recovery: 'Recovery lab',
+  acceptance: 'Acceptance',
+  decisions: 'Decision history',
+  team: 'Team',
+  'release-readiness': 'Release Readiness',
+  settings: 'Project settings',
+  profile: 'Profile',
+};
 type Project = { id: string; name: string; role: 'PM' | 'TEAM_MEMBER' };
 type AccountProfile = {
   id: string;
@@ -676,27 +689,23 @@ export function SecureWorkspace() {
           {isPM && (
             <>
               <div className="secure-preview-nav-label">CONSIDER &amp; DECIDE</div>
-              {['changes', 'recovery', 'decisions'].map((item) => (
+              {['changes', 'recovery', 'acceptance', 'decisions'].map((item) => (
                 <button
                   key={item}
                   className={page === item ? 'active' : ''}
                   onClick={() => setPage(item)}
                 >
-                  {item === 'decisions'
-                    ? 'Decision history'
-                    : item === 'recovery'
-                      ? 'Recovery lab'
-                      : 'Changes'}
+                  {PAGE_LABELS[item]}
                 </button>
               ))}
               <div className="secure-preview-nav-label">KEEP IT RUNNING</div>
-              {['team', 'settings'].map((item) => (
+              {['team', 'release-readiness', 'settings'].map((item) => (
                 <button
                   key={item}
                   className={page === item ? 'active' : ''}
                   onClick={() => setPage(item)}
                 >
-                  {item === 'team' ? 'Team' : 'Project settings'}
+                  {PAGE_LABELS[item]}
                 </button>
               ))}
             </>
@@ -735,7 +744,7 @@ export function SecureWorkspace() {
         <header className="secure-preview-topbar">
           <span>
             {project?.name} <b>/</b>{' '}
-            {page === 'overview' ? 'Overview' : page[0].toUpperCase() + page.slice(1)}
+            {PAGE_LABELS[page] || page[0].toUpperCase() + page.slice(1)}
           </span>
           <div className="secure-preview-top-actions">
             <span>{isPM ? 'Project manager' : 'Team member'}</span>
@@ -755,7 +764,7 @@ export function SecureWorkspace() {
                 ? 'Work'
                 : page === 'team'
                   ? 'Team'
-                  : page[0].toUpperCase() + page.slice(1)}
+              : PAGE_LABELS[page] || page[0].toUpperCase() + page.slice(1)}
           </h1>
           {error && (
             <p role="alert" className="secure-error">
@@ -1712,7 +1721,10 @@ export function SecureWorkspace() {
               <button disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</button>
             </form>
           )}
-          {!['overview', 'work', 'team'].includes(page) && (
+          {['acceptance', 'release-readiness'].includes(page) && isPM && (
+            <p className="secure-placeholder">Not implemented yet.</p>
+          )}
+          {['changes', 'recovery', 'decisions', 'settings'].includes(page) && isPM && (
             <p>
               This section is visible to the project manager. Its API workflows are not connected
               yet.
