@@ -26,6 +26,30 @@ type ProjectWorkload = {
   unassigned_open_tasks: number;
   workload_basis: string;
 };
+type PeriodReport = {
+  start_date: string;
+  end_date: string;
+  history_available_from: string;
+  history_complete: boolean;
+  period_activity: {
+    tasks_created: number;
+    tasks_marked_done: number;
+    tasks_marked_blocked: number;
+    assignment_changes: number;
+    tasks_deleted: number;
+  };
+  activity: Array<{
+    task_title: string;
+    event_type: string;
+    summary: string;
+    actor_name: string;
+    occurred_at: string;
+  }>;
+  activity_truncated: boolean;
+};
+function localDateValue(value: Date) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+}
 type ProjectMember = {
   id: string;
   name: string;
@@ -115,6 +139,13 @@ export function SecureWorkspace() {
   const [teamView, setTeamView] = useState<'members' | 'workload'>('members');
   const [projectWorkload, setProjectWorkload] = useState<ProjectWorkload | null>(null);
   const [workloadLoading, setWorkloadLoading] = useState(false);
+  const [reportStartDate, setReportStartDate] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
+  });
+  const [reportEndDate, setReportEndDate] = useState(() => localDateValue(new Date()));
+  const [periodReport, setPeriodReport] = useState<PeriodReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSkills, setProfileSkills] = useState('');
@@ -537,6 +568,21 @@ export function SecureWorkspace() {
       setWorkloadLoading(false);
     }
   }
+  async function loadPeriodReport(forProjectId = projectId) {
+    setReportLoading(true);
+    setError('');
+    try {
+      const query = new URLSearchParams({ start_date: reportStartDate, end_date: reportEndDate });
+      setPeriodReport(
+        await api<PeriodReport>(`/projects/${forProjectId}/reports/period?${query}`, token),
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not generate the report.');
+      setPeriodReport(null);
+    } finally {
+      setReportLoading(false);
+    }
+  }
   async function changeStatus(task: Task, status: string) {
     setError('');
     try {
@@ -595,6 +641,7 @@ export function SecureWorkspace() {
               setProfile(null);
               setTeamView('members');
               setProjectWorkload(null);
+              setPeriodReport(null);
               if (page === 'profile') setProfileLoading(true);
               setRequirementsText('');
               setRequirementsFile(null);
@@ -970,20 +1017,108 @@ export function SecureWorkspace() {
             </form>
           )}
           {page === 'overview' && (
-            <div className="secure-stats">
-              <article>
-                <strong>{tasks.length}</strong>
-                <span>{isPM ? 'project tasks' : 'tasks assigned to you'}</span>
-              </article>
-              <article>
-                <strong>{tasks.filter((t) => t.status === 'DONE').length}</strong>
-                <span>completed</span>
-              </article>
-              <article>
-                <strong>{tasks.filter((t) => t.status !== 'DONE').length}</strong>
-                <span>in progress or to do</span>
-              </article>
-            </div>
+            <>
+              <div className="secure-stats">
+                <article>
+                  <strong>{tasks.length}</strong>
+                  <span>{isPM ? 'project tasks' : 'tasks assigned to you'}</span>
+                </article>
+                <article>
+                  <strong>{tasks.filter((t) => t.status === 'DONE').length}</strong>
+                  <span>completed</span>
+                </article>
+                <article>
+                  <strong>{tasks.filter((t) => t.status !== 'DONE').length}</strong>
+                  <span>in progress or to do</span>
+                </article>
+              </div>
+              {isPM && (
+                <section className="secure-report-panel">
+                  <div className="secure-report-header">
+                    <div>
+                      <h2>Factual project report</h2>
+                      <p>Review recorded task activity for a selected period.</p>
+                    </div>
+                  </div>
+                  <form
+                    className="secure-report-filters"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void loadPeriodReport();
+                    }}
+                  >
+                    <label>
+                      From
+                      <input
+                        type="date"
+                        value={reportStartDate}
+                        max={reportEndDate}
+                        onChange={(event) => setReportStartDate(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      To
+                      <input
+                        type="date"
+                        value={reportEndDate}
+                        min={reportStartDate}
+                        max={localDateValue(new Date())}
+                        onChange={(event) => setReportEndDate(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <button type="submit" disabled={reportLoading}>
+                      {reportLoading ? 'Generating…' : 'Generate report'}
+                    </button>
+                  </form>
+                  {periodReport && (
+                    <div className="secure-report-results">
+                      <p className="secure-report-period">
+                        Activity: {periodReport.start_date} to {periodReport.end_date}. Event
+                        tracking began {new Date(periodReport.history_available_from).toLocaleString()}.
+                      </p>
+                      {!periodReport.history_complete && (
+                        <p className="secure-report-history-note" role="status">
+                          Task event history began during this selected period. Period activity
+                          counts include only events recorded from that start time; earlier events
+                          are unavailable.
+                        </p>
+                      )}
+                      <h3>Activity in selected period</h3>
+                      <div className="secure-report-metrics">
+                        <article><strong>{periodReport.period_activity.tasks_created}</strong><span>Tasks created</span></article>
+                        <article><strong>{periodReport.period_activity.tasks_marked_done}</strong><span>Marked done</span></article>
+                        <article><strong>{periodReport.period_activity.tasks_marked_blocked}</strong><span>Marked blocked</span></article>
+                        <article><strong>{periodReport.period_activity.assignment_changes}</strong><span>Assignment changes</span></article>
+                        <article><strong>{periodReport.period_activity.tasks_deleted}</strong><span>Tasks deleted</span></article>
+                      </div>
+                      <h3>Recorded activity</h3>
+                      {periodReport.activity.length ? (
+                        <div className="secure-task-table-wrap">
+                          <table className="secure-task-table">
+                            <thead><tr><th>When</th><th>Task</th><th>Activity</th><th>By</th></tr></thead>
+                            <tbody>
+                              {periodReport.activity.map((item, index) => (
+                                <tr key={`${item.occurred_at}-${index}`}>
+                                  <td>{new Date(item.occurred_at).toLocaleString()}</td>
+                                  <td>{item.task_title}</td>
+                                  <td>{item.summary}</td>
+                                  <td>{item.actor_name}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <p>No task activity was recorded during this period.</p>
+                      )}
+                      {periodReport.activity_truncated && <p>Showing the latest 100 activity records.</p>}
+                    </div>
+                  )}
+                </section>
+              )}
+            </>
           )}
           {page === 'requirements' && isPM && (
             <div className="secure-requirements">

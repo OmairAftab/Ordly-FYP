@@ -11,6 +11,7 @@ from io import BytesIO
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 import jwt
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
@@ -119,6 +120,26 @@ class RequirementRecord(Base):
     target_date: Mapped[str] = mapped_column(String(10))
     created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class AppMetadata(Base):
+    __tablename__ = "app_metadata"
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    value: Mapped[str] = mapped_column(String(200))
+
+
+class TaskEvent(Base):
+    __tablename__ = "task_events"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    task_id: Mapped[str] = mapped_column(String(36), index=True)
+    task_title: Mapped[str] = mapped_column(String(240))
+    event_type: Mapped[str] = mapped_column(String(32), index=True)
+    summary: Mapped[str] = mapped_column(String(500))
+    actor_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    actor_name: Mapped[str] = mapped_column(String(160), default="System")
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
 
 
 class Task(Base):
@@ -352,6 +373,26 @@ def require_pm(db: Session, project_id: str, user: User) -> Membership:
     return row
 
 
+def record_task_event(
+    db: Session,
+    task: Task,
+    event_type: str,
+    actor: User | None,
+    summary: str,
+    details: dict | None = None,
+) -> None:
+    db.add(TaskEvent(
+        project_id=task.project_id,
+        task_id=task.id,
+        task_title=task.title,
+        event_type=event_type,
+        summary=summary,
+        actor_id=actor.id if actor else None,
+        actor_name=actor.full_name if actor else "System",
+        details=details or {},
+    ))
+
+
 def invitation_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -465,6 +506,12 @@ def startup():
         connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS dependencies JSON NOT NULL DEFAULT '[]'"))
         connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0"))
         connection.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS requirement_id VARCHAR(36) REFERENCES requirements(id) ON DELETE SET NULL"))
+    with SessionLocal.begin() as db:
+        if not db.get(AppMetadata, "task_event_tracking_started_at"):
+            db.add(AppMetadata(
+                key="task_event_tracking_started_at",
+                value=datetime.now(timezone.utc).isoformat(),
+            ))
 
 
 @app.get("/health")
@@ -771,6 +818,80 @@ def list_tasks(project_id: str, user: Annotated[User, Depends(auth_user)], db: D
     return db.scalars(query.order_by(Task.sort_order, Task.due_date, Task.title)).all()
 
 
+@app.get("/projects/{project_id}/reports/period")
+def period_report(
+    project_id: str,
+    start_date: str,
+    end_date: str,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+):
+    require_pm(db, project_id, user)
+    try:
+        start = date.fromisoformat(start_date)
+        end = date.fromisoformat(end_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Use valid YYYY-MM-DD report dates.") from exc
+    today = datetime.now(ZoneInfo("Asia/Karachi")).date()
+    if start > end:
+        raise HTTPException(status_code=422, detail="The report start date must be on or before its end date.")
+    if end > today:
+        raise HTTPException(status_code=422, detail="The report end date cannot be in the future.")
+    tracking = db.get(AppMetadata, "task_event_tracking_started_at")
+    tracking_started = datetime.fromisoformat(tracking.value) if tracking else datetime.now(timezone.utc)
+    report_tz = ZoneInfo("Asia/Karachi")
+    period_start = datetime.combine(start, datetime.min.time()).replace(tzinfo=report_tz).astimezone(timezone.utc)
+    history_complete = period_start >= tracking_started
+    if period_start < tracking_started:
+        period_start = tracking_started
+    period_end = datetime.combine(end + timedelta(days=1), datetime.min.time()).replace(tzinfo=report_tz).astimezone(timezone.utc)
+    events = db.scalars(
+        select(TaskEvent)
+        .where(
+            TaskEvent.project_id == project_id,
+            TaskEvent.created_at >= period_start,
+            TaskEvent.created_at < period_end,
+        )
+        .order_by(TaskEvent.created_at.desc())
+    ).all()
+    created_count = sum(event.event_type == "TASK_CREATED" for event in events)
+    completed_count = sum(
+        event.event_type == "STATUS_CHANGED" and event.details.get("new_status") == "DONE"
+        for event in events
+    )
+    blocked_count = sum(
+        event.event_type == "STATUS_CHANGED" and event.details.get("new_status") == "BLOCKED"
+        for event in events
+    )
+    assignment_count = sum(event.event_type == "TASK_ASSIGNED" for event in events)
+    deleted_count = sum(event.event_type == "TASK_DELETED" for event in events)
+
+    return {
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "history_available_from": tracking_started.astimezone(report_tz).isoformat(),
+        "history_complete": history_complete,
+        "period_activity": {
+            "tasks_created": created_count,
+            "tasks_marked_done": completed_count,
+            "tasks_marked_blocked": blocked_count,
+            "assignment_changes": assignment_count,
+            "tasks_deleted": deleted_count,
+        },
+        "activity": [
+            {
+                "task_title": event.task_title,
+                "event_type": event.event_type,
+                "summary": event.summary,
+                "actor_name": event.actor_name,
+                "occurred_at": event.created_at,
+            }
+            for event in events[:100]
+        ],
+        "activity_truncated": len(events) > 100,
+    }
+
+
 @app.post("/projects/{project_id}/requirements/extract")
 async def extract_requirements_document(
     project_id: str,
@@ -924,6 +1045,15 @@ def apply_task_assignments(
             # Keep already assigned work untouched if it changed after preview.
             if task.assignee_id is None:
                 task.assignee_id = assignments[task.id]
+                assignee = db.get(User, task.assignee_id)
+                record_task_event(
+                    db,
+                    task,
+                    "TASK_ASSIGNED",
+                    user,
+                    f"Task assigned to {assignee.full_name if assignee else 'a team member'} by skill-based assignment.",
+                    {"assignee_id": task.assignee_id, "source": "skill_matching"},
+                )
         db.commit()
     return {
         "assigned_count": len(assignments),
@@ -1021,7 +1151,7 @@ def approve_decomposition(
     db.add(requirement)
     db.flush()
     for position, task in enumerate(ordered, 1):
-        db.add(Task(
+        task_row = Task(
             id=task_ids[task.key],
             project_id=project_id,
             title=task.title.strip(),
@@ -1035,7 +1165,9 @@ def approve_decomposition(
             dependencies=[task_ids[key] for key in task.dependencies],
             sort_order=position,
             requirement_id=requirement.id,
-        ))
+        )
+        db.add(task_row)
+        record_task_event(db, task_row, "TASK_CREATED", user, "Task created from an approved requirements draft.", {"source": "requirements"})
     db.commit()
     return {"requirement_id": requirement.id, "task_ids": list(task_ids.values()), "count": len(task_ids), "message": "Approved tasks were added to Work without assignees."}
 
@@ -1050,6 +1182,11 @@ def add_task(project_id: str, payload: TaskCreate, user: Annotated[User, Depends
         membership(db, project_id, assignee)
     task = Task(project_id=project_id, title=payload.title, description=payload.description, status=payload.status, priority=payload.priority, due_date=payload.due_date, assignee_id=payload.assignee_id, required_skills=payload.required_skills, effort_hours=payload.effort_hours, dependencies=payload.dependencies, sort_order=payload.sort_order)
     db.add(task)
+    db.flush()
+    record_task_event(db, task, "TASK_CREATED", user, "Task created manually.", {"source": "manual"})
+    if task.assignee_id:
+        assignee = db.get(User, task.assignee_id)
+        record_task_event(db, task, "TASK_ASSIGNED", user, f"Task assigned to {assignee.full_name if assignee else 'a team member'}.", {"assignee_id": task.assignee_id})
     db.commit()
     db.refresh(task)
     return task
@@ -1065,8 +1202,11 @@ def update_task_status(task_id: str, new_status: str, user: Annotated[User, Depe
         raise HTTPException(status_code=403, detail="You can only update tasks assigned to you.")
     if new_status not in {"TODO", "IN_PROGRESS", "DONE", "BLOCKED"}:
         raise HTTPException(status_code=422, detail="Choose a valid task status.")
-    task.status = new_status
-    db.commit()
+    old_status = task.status
+    if old_status != new_status:
+        task.status = new_status
+        record_task_event(db, task, "STATUS_CHANGED", user, f"Status changed from {old_status} to {new_status}.", {"old_status": old_status, "new_status": new_status})
+        db.commit()
     return {"id": task.id, "status": task.status}
 
 
@@ -1077,6 +1217,9 @@ def edit_task(task_id: str, payload: TaskUpdate, user: Annotated[User, Depends(a
         raise HTTPException(status_code=404, detail="Task not found.")
     require_pm(db, task.project_id, user)
     changes = payload.model_dump(exclude_unset=True)
+    previous_title = task.title
+    previous_due_date = task.due_date
+    previous_assignee_id = task.assignee_id
     if "title" in changes:
         task.title = changes["title"].strip()
     if "due_date" in changes:
@@ -1093,6 +1236,14 @@ def edit_task(task_id: str, payload: TaskUpdate, user: Annotated[User, Depends(a
             if assigned_membership.role != "TEAM_MEMBER":
                 raise HTTPException(status_code=422, detail="Tasks can only be assigned to project team members.")
         task.assignee_id = assignee_id
+    if task.title != previous_title:
+        record_task_event(db, task, "TASK_UPDATED", user, "Task title updated.", {"field": "title", "old_value": previous_title, "new_value": task.title})
+    if task.due_date != previous_due_date:
+        record_task_event(db, task, "TASK_UPDATED", user, "Task due date updated.", {"field": "due_date", "old_value": previous_due_date, "new_value": task.due_date})
+    if task.assignee_id != previous_assignee_id:
+        assigned_user = db.get(User, task.assignee_id) if task.assignee_id else None
+        summary = f"Task assigned to {assigned_user.full_name}." if assigned_user else "Task set to unassigned."
+        record_task_event(db, task, "TASK_ASSIGNED", user, summary, {"old_assignee_id": previous_assignee_id, "new_assignee_id": task.assignee_id})
     db.commit()
     db.refresh(task)
     return task
@@ -1104,5 +1255,6 @@ def delete_task(task_id: str, user: Annotated[User, Depends(auth_user)], db: Db)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found.")
     require_pm(db, task.project_id, user)
+    record_task_event(db, task, "TASK_DELETED", user, "Task deleted.")
     db.delete(task)
     db.commit()
