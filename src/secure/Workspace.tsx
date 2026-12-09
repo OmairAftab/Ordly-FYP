@@ -14,6 +14,18 @@ type AccountProfile = {
   skills: string[];
   role: 'PM' | 'TEAM_MEMBER';
 };
+type ProjectWorkload = {
+  members: Array<{
+    member_id: string;
+    name: string;
+    designation: string;
+    open_task_count: number;
+    estimated_open_hours: number;
+    tasks_without_estimate: number;
+  }>;
+  unassigned_open_tasks: number;
+  workload_basis: string;
+};
 type ProjectMember = {
   id: string;
   name: string;
@@ -100,6 +112,9 @@ export function SecureWorkspace() {
   const [decomposition, setDecomposition] = useState<DecompositionDraft | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [members, setMembers] = useState<ProjectMember[]>([]);
+  const [teamView, setTeamView] = useState<'members' | 'workload'>('members');
+  const [projectWorkload, setProjectWorkload] = useState<ProjectWorkload | null>(null);
+  const [workloadLoading, setWorkloadLoading] = useState(false);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSkills, setProfileSkills] = useState('');
@@ -508,6 +523,20 @@ export function SecureWorkspace() {
       setError(e instanceof Error ? e.message : 'Could not load tasks.');
     }
   };
+  async function loadProjectWorkload(forProjectId = projectId) {
+    setWorkloadLoading(true);
+    setError('');
+    try {
+      setProjectWorkload(
+        await api<ProjectWorkload>(`/projects/${forProjectId}/workload`, token),
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load team workload.');
+      setProjectWorkload(null);
+    } finally {
+      setWorkloadLoading(false);
+    }
+  }
   async function changeStatus(task: Task, status: string) {
     setError('');
     try {
@@ -564,6 +593,8 @@ export function SecureWorkspace() {
               setDecomposition(null);
               setAssignmentPlan(null);
               setProfile(null);
+              setTeamView('members');
+              setProjectWorkload(null);
               if (page === 'profile') setProfileLoading(true);
               setRequirementsText('');
               setRequirementsFile(null);
@@ -800,7 +831,30 @@ export function SecureWorkspace() {
           )}
           {page === 'team' && isPM && (
             <>
-              <div className="secure-member-grid" aria-live="polite">
+              <div className="secure-team-view-switch" role="tablist" aria-label="Team views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={teamView === 'members'}
+                  className={teamView === 'members' ? 'active' : ''}
+                  onClick={() => setTeamView('members')}
+                >
+                  Members
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={teamView === 'workload'}
+                  className={teamView === 'workload' ? 'active' : ''}
+                  onClick={() => {
+                    setTeamView('workload');
+                    void loadProjectWorkload();
+                  }}
+                >
+                  Workload
+                </button>
+              </div>
+              {teamView === 'members' && <div className="secure-member-grid" aria-live="polite">
                 {members.length ? (
                   members.map((member) => (
                     <article className="secure-member-card" key={member.id}>
@@ -827,7 +881,50 @@ export function SecureWorkspace() {
                 ) : (
                   <p>No members are listed in this project yet.</p>
                 )}
-              </div>
+              </div>}
+              {teamView === 'workload' && (
+                <section className="secure-workload-panel" aria-live="polite">
+                  {workloadLoading && <p>Loading workload…</p>}
+                  {!workloadLoading && projectWorkload && (
+                    <>
+                      <div className="secure-workload-summary">
+                        <strong>{projectWorkload.unassigned_open_tasks}</strong>
+                        <span>unassigned open tasks</span>
+                      </div>
+                      {projectWorkload.members.length ? (
+                        <div className="secure-task-table-wrap">
+                          <table className="secure-task-table">
+                            <thead>
+                              <tr>
+                                <th>Team member</th>
+                                <th>Open tasks</th>
+                                <th>Estimated open effort</th>
+                                <th>Tasks without estimates</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {projectWorkload.members.map((member) => (
+                                <tr key={member.member_id}>
+                                  <td>
+                                    <strong>{member.name}</strong>
+                                    <small>{member.designation}</small>
+                                  </td>
+                                  <td>{member.open_task_count}</td>
+                                  <td>{member.estimated_open_hours} hours</td>
+                                  <td>{member.tasks_without_estimate}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <p>No team members have joined this project yet.</p>
+                      )}
+                      <p className="secure-workload-note">{projectWorkload.workload_basis}</p>
+                    </>
+                  )}
+                </section>
+              )}
             </>
           )}
           {showNewProject && isPM && (
@@ -1457,7 +1554,7 @@ export function SecureWorkspace() {
               )}
             </>
           )}
-          {page === 'team' && isPM && (
+          {page === 'team' && isPM && teamView === 'members' && (
             <form
               className="secure-form secure-invite-form"
               onSubmit={async (e) => {

@@ -718,6 +718,50 @@ def list_members(project_id: str, user: Annotated[User, Depends(auth_user)], db:
     return [{"id": u.id, "name": u.full_name, "email": u.email, "designation": u.designation, "experience_years": u.experience_years, "role": m.role, "skills": m.skills, "skills_confirmed": m.skills_confirmed} for u, m in rows]
 
 
+@app.get("/projects/{project_id}/workload")
+def project_workload(project_id: str, user: Annotated[User, Depends(auth_user)], db: Db):
+    require_pm(db, project_id, user)
+    rows = db.execute(
+        select(User, Membership)
+        .join(Membership, Membership.user_id == User.id)
+        .where(Membership.project_id == project_id, Membership.role == "TEAM_MEMBER")
+        .order_by(User.full_name, User.id)
+    ).all()
+    workload = {
+        member.id: {
+            "member_id": member.id,
+            "name": member.full_name,
+            "designation": member.designation,
+            "open_task_count": 0,
+            "estimated_open_hours": 0,
+            "tasks_without_estimate": 0,
+        }
+        for member, _ in rows
+    }
+    unassigned_open_tasks = 0
+    tasks = db.scalars(select(Task).where(Task.project_id == project_id)).all()
+    for task in tasks:
+        if task.status not in {"TODO", "IN_PROGRESS", "BLOCKED"}:
+            continue
+        if task.assignee_id is None:
+            unassigned_open_tasks += 1
+            continue
+        member_work = workload.get(task.assignee_id)
+        if member_work is None:
+            continue
+        member_work["open_task_count"] += 1
+        effort = task.effort_hours or 0
+        if effort > 0:
+            member_work["estimated_open_hours"] += effort
+        else:
+            member_work["tasks_without_estimate"] += 1
+    return {
+        "members": list(workload.values()),
+        "unassigned_open_tasks": unassigned_open_tasks,
+        "workload_basis": "Open tasks are TODO, IN_PROGRESS, or BLOCKED. Hours sum recorded effort estimates; tasks without an estimate are counted separately. This is not a capacity or availability measure.",
+    }
+
+
 @app.get("/projects/{project_id}/tasks", response_model=list[TaskOut])
 def list_tasks(project_id: str, user: Annotated[User, Depends(auth_user)], db: Db):
     m = membership(db, project_id, user)
