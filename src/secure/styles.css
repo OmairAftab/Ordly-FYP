@@ -708,6 +708,20 @@
     14px 'DM Sans',
     sans-serif;
 }
+.secure-requirements-entry .secure-requirements-upload {
+  margin-bottom: 4px;
+}
+.secure-requirements-upload input[type='file'] {
+  padding: 8px;
+  border: 1px dashed #b8c1b3;
+  background: #f8f8f4;
+}
+.secure-upload-note {
+  display: block;
+  margin: -10px 0 14px;
+  color: #697168;
+  font-size: 12px;
+}
 .secure-requirements-entry textarea {
   resize: vertical;
   min-height: 160px;

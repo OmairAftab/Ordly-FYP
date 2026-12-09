@@ -7,15 +7,18 @@ import smtplib
 import ssl
 import uuid
 import math
+from io import BytesIO
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
+from docx import Document
+from pypdf import PdfReader
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pwdlib import PasswordHash
@@ -244,6 +247,28 @@ class TaskUpdate(BaseModel):
 class DecomposeIn(BaseModel):
     requirements_text: str = Field(min_length=20, max_length=20000)
     target_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+MAX_REQUIREMENTS_DOCUMENT_BYTES = 10 * 1024 * 1024
+MAX_REQUIREMENTS_TEXT_CHARS = 20000
+
+
+def extract_docx_text(content: bytes) -> str:
+    document = Document(BytesIO(content))
+    parts = [paragraph.text for paragraph in document.paragraphs if paragraph.text.strip()]
+    for table in document.tables:
+        for row in table.rows:
+            parts.append(" | ".join(cell.text.strip() for cell in row.cells if cell.text.strip()))
+    return "\n".join(parts).strip()
+
+
+def extract_pdf_text(content: bytes) -> str:
+    reader = PdfReader(BytesIO(content))
+    if reader.is_encrypted:
+        raise HTTPException(status_code=422, detail="This PDF is password-protected. Upload an unlocked copy.")
+    if len(reader.pages) > 100:
+        raise HTTPException(status_code=413, detail="PDFs must contain 100 pages or fewer.")
+    return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
 
 
 class DraftTask(BaseModel):
@@ -700,6 +725,37 @@ def list_tasks(project_id: str, user: Annotated[User, Depends(auth_user)], db: D
     if m.role != "PM":
         query = query.where(Task.assignee_id == user.id)
     return db.scalars(query.order_by(Task.sort_order, Task.due_date, Task.title)).all()
+
+
+@app.post("/projects/{project_id}/requirements/extract")
+async def extract_requirements_document(
+    project_id: str,
+    user: Annotated[User, Depends(auth_user)],
+    db: Db,
+    file: UploadFile = File(...),
+):
+    require_pm(db, project_id, user)
+    filename = file.filename or ""
+    suffix = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    if suffix not in {"pdf", "docx"}:
+        raise HTTPException(status_code=415, detail="Upload a Word document (.docx) or PDF (.pdf).")
+    content = await file.read(MAX_REQUIREMENTS_DOCUMENT_BYTES + 1)
+    await file.close()
+    if len(content) > MAX_REQUIREMENTS_DOCUMENT_BYTES:
+        raise HTTPException(status_code=413, detail="The document must be 10 MB or smaller.")
+    try:
+        extracted = extract_pdf_text(content) if suffix == "pdf" else extract_docx_text(content)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.info("Requirement document extraction failed (%s).", type(exc).__name__)
+        raise HTTPException(status_code=422, detail="Could not read this document. Check that it is a valid, unlocked PDF or DOCX file.") from exc
+    extracted = extracted.replace("\x00", "").strip()
+    if not extracted:
+        raise HTTPException(status_code=422, detail="No selectable text was found. Scanned PDFs need OCR before upload.")
+    if len(extracted) > MAX_REQUIREMENTS_TEXT_CHARS:
+        raise HTTPException(status_code=413, detail="The extracted text exceeds the 20,000-character limit. Shorten the document and upload it again.")
+    return {"filename": filename, "text": extracted, "characters": len(extracted)}
 
 
 def plan_task_assignments(db: Session, project_id: str) -> dict:

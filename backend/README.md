@@ -30,6 +30,8 @@ Copy that output into `JWT_SECRET`. For SMTP, use your rotated Brevo SMTP passwo
 
 For the Requirements page's task breakdown, add your Google AI Studio key to `GEMINI_API_KEY` in `backend/.env`. Keep the key private. `GEMINI_MODEL` can remain at its example value unless you choose another model supported by your account. The Requirements page asks the PM to consent before sending requirement text to Gemini; generated tasks remain drafts until the PM approves them.
 
+The Requirements page also accepts `.docx` and text-based `.pdf` files up to 10 MB for text extraction. The API does not retain uploaded documents. Scanned PDFs require OCR before upload. Install the added upload and document parsing packages with `python -m pip install -r requirements.txt`.
+
 Then run:
 
 ```powershell

@@ -66,10 +66,11 @@ type DecompositionDraft = {
   schedule_assumption: string;
 };
 async function api<T>(path: string, token?: string, init: RequestInit = {}): Promise<T> {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
   const response = await fetch(`${API}${path}`, {
     ...init,
     headers: {
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(init.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
@@ -89,6 +90,8 @@ export function SecureWorkspace() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [assignmentPlan, setAssignmentPlan] = useState<AssignmentPlan | null>(null);
   const [requirementsText, setRequirementsText] = useState('');
+  const [requirementsFile, setRequirementsFile] = useState<File | null>(null);
+  const [uploadingRequirements, setUploadingRequirements] = useState(false);
   const [targetDate, setTargetDate] = useState(() => {
     const target = new Date();
     target.setDate(target.getDate() + 30);
@@ -563,6 +566,7 @@ export function SecureWorkspace() {
               setProfile(null);
               if (page === 'profile') setProfileLoading(true);
               setRequirementsText('');
+              setRequirementsFile(null);
               setAiConsent(false);
               localStorage.setItem('ordly:api-project', id);
               setError('');
@@ -889,14 +893,65 @@ export function SecureWorkspace() {
               <section className="secure-requirements-entry">
                 <h2>Project requirements</h2>
                 <p>
-                  Paste the requirements. Gemini will prepare an unassigned task draft for your
-                  review.
+                  Paste your requirements or upload a Word or PDF document. Extracted text will be
+                  placed below for review before task generation.
                 </p>
+                <label className="secure-requirements-upload">
+                  Upload requirements document (.docx or .pdf, up to 10 MB)
+                  <input
+                    type="file"
+                    accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={(event) => setRequirementsFile(event.target.files?.[0] || null)}
+                  />
+                </label>
+                <small className="secure-upload-note">
+                  The backend extracts text and discards the uploaded file. Scanned PDFs need OCR
+                  before upload. Only the reviewed text is sent to Gemini after you give consent.
+                </small>
+                <button
+                  type="button"
+                  disabled={!requirementsFile || uploadingRequirements || busy}
+                  onClick={async () => {
+                    if (!requirementsFile) return;
+                    if (requirementsFile.size > 10 * 1024 * 1024) {
+                      setError('The document must be 10 MB or smaller.');
+                      return;
+                    }
+                    const form = new FormData();
+                    form.append('file', requirementsFile);
+                    setUploadingRequirements(true);
+                    setError('');
+                    setNotice('');
+                    try {
+                      const extracted = await api<{ filename: string; text: string }>(
+                        `/projects/${projectId}/requirements/extract`,
+                        token,
+                        { method: 'POST', body: form },
+                      );
+                      setRequirementsText(extracted.text);
+                      setDecomposition(null);
+                      setAiConsent(false);
+                      setNotice(
+                        `Text extracted from ${extracted.filename}. Review or edit it before generating tasks.`,
+                      );
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : 'Could not read this document.');
+                    } finally {
+                      setUploadingRequirements(false);
+                    }
+                  }}
+                >
+                  {uploadingRequirements ? 'Extracting text…' : 'Read document'}
+                </button>
                 <label>
                   Requirements
                   <textarea
                     value={requirementsText}
-                    onChange={(event) => setRequirementsText(event.target.value)}
+                    onChange={(event) => {
+                      setRequirementsText(event.target.value);
+                      setDecomposition(null);
+                      setAiConsent(false);
+                    }}
                     minLength={20}
                     maxLength={20000}
                     rows={8}
@@ -908,7 +963,10 @@ export function SecureWorkspace() {
                   <input
                     type="date"
                     value={targetDate}
-                    onChange={(event) => setTargetDate(event.target.value)}
+                    onChange={(event) => {
+                      setTargetDate(event.target.value);
+                      setDecomposition(null);
+                    }}
                     required
                   />
                 </label>
